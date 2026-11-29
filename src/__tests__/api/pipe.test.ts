@@ -62,14 +62,32 @@ describe("POST /api/pipe", () => {
     expect((init as RequestInit).body).toBe('{"n":"pageview"}');
   });
 
-  it("mirrors the dropped flag from Plausible and reports it", async () => {
+  it("mirrors the dropped flag but does not report a dropped pageview", async () => {
     vi.mocked(fetch).mockResolvedValue(
       new Response("", { status: 202, headers: { "x-plausible-dropped": "1" } })
     );
     const res = await snapshot(await call(null));
     expect(res.status).toBe(202);
     expect(res.headers["x-plausible-dropped"]).toBe("1");
-    expect(reportError).toHaveBeenCalled();
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
+  it("reports a dropped conversion", async () => {
+    vi.mocked(fetch).mockResolvedValue(
+      new Response("", { status: 202, headers: { "x-plausible-dropped": "1" } })
+    );
+    await call(null, '{"n":"Membership-complete"}');
+    expect(reportError).toHaveBeenCalledWith(
+      new Error("Plausible dropped conversion"),
+      expect.objectContaining({ eventName: "Membership-complete" })
+    );
+  });
+
+  it("passes a Plausible error through instead of throwing on the read body", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("busy", { status: 503 }));
+    const res = await snapshot(await call(null));
+    expect(res).toMatchObject({ status: 503, text: "busy" });
+    expect(reportError).toHaveBeenCalledTimes(1);
   });
 
   it("502 with an empty body when the upstream fetch throws", async () => {
