@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { reportError } from "../lib/report-error";
 
 export const EO_MEMBERS_LIST_URL =
@@ -18,8 +19,16 @@ export interface SubscribeMemberInput {
   readonly context: string;
 }
 
+/** EmailOctopus addresses an existing contact by the MD5 of its lowercased email. */
+export function contactId(email: string): string {
+  return createHash("md5").update(email.trim().toLowerCase()).digest("hex");
+}
+
 /**
- * Subscribes a contact to the members list. A non-2xx answer is reported and
+ * Subscribes a contact to the members list. A contact who is already on the
+ * list (EmailOctopus answers 409) is updated in place so they still get the
+ * new tag; their subscription status is left alone, so someone who
+ * unsubscribed stays unsubscribed. A non-2xx answer is reported and
  * swallowed; a network failure rejects so the caller decides how to report it.
  */
 export async function subscribeMember({
@@ -41,6 +50,28 @@ export async function subscribeMember({
       status: "SUBSCRIBED",
     }),
   });
+
+  if (res.status === 409) {
+    const update = await fetch(`${EO_MEMBERS_LIST_URL}/${contactId(email)}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        api_key: apiKey,
+        fields: { FirstName: firstName, LastName: lastName },
+        tags: { [tag]: true },
+      }),
+    });
+    if (!update.ok) {
+      const data = await update.json().catch(() => ({}));
+      reportError(new Error(`EmailOctopus update failed: ${update.status}`), {
+        context,
+        email: redactEmail(email),
+        status: update.status,
+        body: data,
+      });
+    }
+    return;
+  }
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

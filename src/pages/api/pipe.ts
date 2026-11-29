@@ -50,9 +50,13 @@ export const POST: APIRoute = withOriginGuard(
       });
 
       const dropped = response.headers.get("x-plausible-dropped") === "1";
+      const droppedConversion = dropped && CONVERSION_EVENTS.has(eventName);
 
-      if (dropped) {
-        reportError(new Error("Plausible dropped event"), {
+      // Plausible routinely drops bot and excluded traffic, so a dropped
+      // pageview is expected and reporting each one buried every other
+      // Sentry issue (11k+ events). Only a lost conversion is worth an alert.
+      if (droppedConversion) {
+        reportError(new Error("Plausible dropped conversion"), {
           context: "pipe",
           eventName,
           status: response.status,
@@ -60,35 +64,35 @@ export const POST: APIRoute = withOriginGuard(
           hasUserAgent: Boolean(userAgent),
         });
 
-        if (CONVERSION_EVENTS.has(eventName)) {
-          const kv = locals.runtime?.env?.DROPPED_CONVERSIONS;
-          if (kv && ctx) {
-            const now = new Date();
-            const date = now.toISOString().slice(0, 10);
-            const time = now.toISOString().slice(11, 19).replace(/:/g, "-");
-            const id = crypto.randomUUID().slice(0, 8);
-            const key = `dropped:${date}:${time}:${id}`;
+        const kv = locals.runtime?.env?.DROPPED_CONVERSIONS;
+        if (kv && ctx) {
+          const now = new Date();
+          const date = now.toISOString().slice(0, 10);
+          const time = now.toISOString().slice(11, 19).replace(/:/g, "-");
+          const id = crypto.randomUUID().slice(0, 8);
+          const key = `dropped:${date}:${time}:${id}`;
 
-            let parsed: Record<string, unknown> = {};
-            try {
-              parsed = JSON.parse(body);
-            } catch {}
+          let parsed: Record<string, unknown> = {};
+          try {
+            parsed = JSON.parse(body);
+          } catch {}
 
-            const value = JSON.stringify({
-              eventName,
-              timestamp: now.toISOString(),
-              props: parsed.p ?? parsed.props ?? {},
-              hasIp: Boolean(forwardedFor),
-              hasUserAgent: Boolean(userAgent),
-            });
+          const value = JSON.stringify({
+            eventName,
+            timestamp: now.toISOString(),
+            props: parsed.p ?? parsed.props ?? {},
+            hasIp: Boolean(forwardedFor),
+            hasUserAgent: Boolean(userAgent),
+          });
 
-            ctx.waitUntil(kv.put(key, value));
-          }
+          ctx.waitUntil(kv.put(key, value));
         }
       }
 
+      // Read once: the body is a stream, so it cannot also be passed through below.
+      let responseBody: string | null = null;
       if (!response.ok) {
-        const responseBody = await response.text();
+        responseBody = await response.text();
         reportError(new Error(`Plausible rejected event: ${response.status}`), {
           context: "pipe",
           eventName,
@@ -106,11 +110,11 @@ export const POST: APIRoute = withOriginGuard(
         responseHeaders.set("x-plausible-dropped", "1");
       }
 
-      if (dropped || !response.ok) {
+      if (droppedConversion || !response.ok) {
         ctx?.waitUntil(Promise.resolve(Sentry.flush(2000)));
       }
 
-      return new Response(response.body, {
+      return new Response(responseBody ?? response.body, {
         status: response.status,
         headers: responseHeaders,
       });

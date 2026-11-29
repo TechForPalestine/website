@@ -112,7 +112,13 @@ const RELATIONSHIPS = [
 
 <script>
   const dialog = document.getElementById("influence-map-dialog");
-  if (dialog instanceof HTMLDialogElement && typeof dialog.showModal === "function") {
+  // iOS Safari < 15.4 has no <dialog>, and an `instanceof` against the missing
+  // global throws a ReferenceError instead of evaluating to false.
+  if (
+    typeof HTMLDialogElement !== "undefined" &&
+    dialog instanceof HTMLDialogElement &&
+    typeof dialog.showModal === "function"
+  ) {
     document.querySelectorAll<HTMLAnchorElement>("[data-map-open]").forEach((link) => {
       link.addEventListener("click", (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;

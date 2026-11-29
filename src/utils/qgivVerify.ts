@@ -44,6 +44,36 @@ export function isValidTransactionId(value: unknown): value is string {
 
 const VERIFY_TIMEOUT_MS = 5000;
 
+/**
+ * The browser calls us the instant Qgiv's embed reports the payment, and
+ * Qgiv's reporting API can lag behind it: it answers 200 without the
+ * transaction. Retrying only that case (never a timeout or an HTTP error)
+ * keeps the worst case to a few seconds. Before these retries, every such
+ * miss silently cost a paying member their Hub invite.
+ */
+export const NOT_FOUND_RETRY_DELAYS_MS: readonly number[] = [1500, 3000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function lookup(
+  transactionId: string,
+  token: string
+): Promise<{ record: Record<string, unknown> } | { reason: "lookup-failed" | "not-found" }> {
+  try {
+    const response = await fetch(`${QGIV_API_BASE}/${transactionId}.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ token }).toString(),
+      signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
+    });
+    if (!response.ok) return { reason: "lookup-failed" };
+    const record = findTransaction(await response.json(), transactionId);
+    return record ? { record } : { reason: "not-found" };
+  } catch {
+    return { reason: "lookup-failed" };
+  }
+}
+
 export interface VerifiedTransaction {
   id: string;
   formId: string;
@@ -58,6 +88,7 @@ export type VerifyFailure =
   | "invalid-id"
   | "not-configured"
   | "lookup-failed"
+  | "not-found"
   | "not-accepted"
   | "form-not-allowed"
   | "no-email";
@@ -102,29 +133,22 @@ function asString(value: unknown): string {
 export async function verifyQgivTransaction(
   transactionId: unknown,
   allowedFormIds: readonly string[],
-  locals: App.Locals
+  locals: App.Locals,
+  retryDelaysMs: readonly number[] = NOT_FOUND_RETRY_DELAYS_MS
 ): Promise<VerifyResult> {
   if (!isValidTransactionId(transactionId)) return { ok: false, reason: "invalid-id" };
 
   const token = getEnv("QGIV_API_TOKEN", locals);
   if (!token) return { ok: false, reason: "not-configured" };
 
-  let payload: unknown;
-  try {
-    const response = await fetch(`${QGIV_API_BASE}/${transactionId}.json`, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ token }).toString(),
-      signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS),
-    });
-    if (!response.ok) return { ok: false, reason: "lookup-failed" };
-    payload = await response.json();
-  } catch {
-    return { ok: false, reason: "lookup-failed" };
+  let result = await lookup(transactionId, token);
+  for (const delay of retryDelaysMs) {
+    if (!("reason" in result) || result.reason !== "not-found") break;
+    await sleep(delay);
+    result = await lookup(transactionId, token);
   }
-
-  const record = findTransaction(payload, transactionId);
-  if (!record) return { ok: false, reason: "lookup-failed" };
+  if ("reason" in result) return { ok: false, reason: result.reason };
+  const { record } = result;
 
   if (asString(record.transStatus) !== ACCEPTED_STATUS) {
     return { ok: false, reason: "not-accepted" };
