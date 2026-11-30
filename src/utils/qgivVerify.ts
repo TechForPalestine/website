@@ -45,16 +45,11 @@ export function isValidTransactionId(value: unknown): value is string {
 const VERIFY_TIMEOUT_MS = 5000;
 
 /**
- * The browser calls us the instant Qgiv's embed reports the payment, and
- * Qgiv's reporting API can lag behind it: it answers 200 without the
- * transaction. Retrying only that case (never a timeout or an HTTP error)
- * keeps the worst case to a few seconds. Before these retries, every such
- * miss silently cost a paying member their Hub invite.
+ * "not-found" (Qgiv answered, but has no such transaction in this account) is
+ * kept apart from "lookup-failed" (Qgiv unreachable or erroring): the first
+ * is almost always a made-up id, the second is an outage. It is not retried,
+ * so a made-up id costs one Qgiv call, not several.
  */
-export const NOT_FOUND_RETRY_DELAYS_MS: readonly number[] = [1500, 3000];
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 async function lookup(
   transactionId: string,
   token: string
@@ -133,20 +128,14 @@ function asString(value: unknown): string {
 export async function verifyQgivTransaction(
   transactionId: unknown,
   allowedFormIds: readonly string[],
-  locals: App.Locals,
-  retryDelaysMs: readonly number[] = NOT_FOUND_RETRY_DELAYS_MS
+  locals: App.Locals
 ): Promise<VerifyResult> {
   if (!isValidTransactionId(transactionId)) return { ok: false, reason: "invalid-id" };
 
   const token = getEnv("QGIV_API_TOKEN", locals);
   if (!token) return { ok: false, reason: "not-configured" };
 
-  let result = await lookup(transactionId, token);
-  for (const delay of retryDelaysMs) {
-    if (!("reason" in result) || result.reason !== "not-found") break;
-    await sleep(delay);
-    result = await lookup(transactionId, token);
-  }
+  const result = await lookup(transactionId, token);
   if ("reason" in result) return { ok: false, reason: result.reason };
   const { record } = result;
 
