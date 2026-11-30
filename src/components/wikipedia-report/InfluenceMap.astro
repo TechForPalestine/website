@@ -2,27 +2,35 @@
 // Hero visual for /wikipedia-report: who is trying to shape what AI learns,
 // through Wikipedia and universities.
 //
-// A static image rendered from the comms team's HTML map (every element in it
-// is positioned with inline style="", which the CSP blocks, so it cannot be
-// inlined). To update it, re-render the source HTML at 1840x1440 and replace
-// public/images/wikipedia-report/influence-map.webp.
-// Screen readers get the relationships as a list instead of the image.
-// Clicking the map (or "Open full size") opens it in a modal <dialog> sized to
-// the viewport, scrollable on phones; without JS the links open the image.
+// Two static images exported by the comms team: a simplified map shown on the
+// page (also used for social and the homepage popup) and the extended map shown
+// when it is opened full size. To update them, replace
+// public/images/wikipedia-report/influence-map.webp (simple) and
+// influence-map-full.webp (extended), and the width/height constants below.
+// Screen readers get the extended map's relationships as a list instead.
+// Clicking the map (or "Open full size") opens the extended map in a modal
+// <dialog> sized to the viewport, scrollable on phones; without JS the links
+// open the extended image.
 import { focusRing, inlineLink, overline } from "../../utils/designClasses";
 
 const SRC = "/images/wikipedia-report/influence-map.webp";
+const SRC_WIDTH = 1300;
+const SRC_HEIGHT = 1196;
+const FULL_SRC = "/images/wikipedia-report/influence-map-full.webp";
+const FULL_WIDTH = 1840;
+const FULL_HEIGHT = 1650;
 
 const RELATIONSHIPS = [
-  "Wikipedia content feeds AI tools (OpenAI, Google, Anthropic).",
-  "Media and propaganda are inputs to AI.",
-  "Scholarship from universities (professors, students, Middle East studies) is a source for Wikipedia content.",
-  "Inside Wikipedia, editors edit content, ArbCom sanctions editors, policy sets the rules, and changes to policy are sought from the Wikimedia Foundation.",
-  "Mass surveillance (the ADL, NPOV, the Heritage Foundation, Builders for Tomorrow) is used to expose and intimidate editors and to put outside pressure on ArbCom.",
-  "An ADL manipulation and pressure campaign, joined by Builders for Tomorrow and by letters from members of Congress, pressures the Wikimedia Foundation and universities.",
-  "The ADL also manipulates media and reportedly works directly on AI. Clock Tower X targets AI through web content.",
-  "The Trump administration and DOJ apply federal pressure on universities (IHRA, the Columbia example) and add a tax status threat to the ADL pressure campaign.",
-  "Backed by: AIPAC and PACs back members of Congress; billionaires back Builders for Tomorrow, the Trump administration and DOJ, and fund media and propaganda.",
+  "Wikipedia content feeds AI tools (OpenAI, Google, Anthropic). Media and journalism, and web content, also reach AI.",
+  "Media (news and online sources, including Visegrad24) and university research are sources for Wikipedia content.",
+  "Inside Wikipedia, editors edit content, ArbCom sanctions editors, policy sets the rules, and changes to policy are sought from the Wikimedia Foundation (WMF). Jimmy Wales, on the WMF board, makes talk-page interventions on content.",
+  "17 direct-editing efforts since 2001, 9 still going: paid editors, sockpuppets, “war rooms” and editing courses.",
+  "At universities, administrations adopt the IHRA definition, which labels speech antisemitic: professors fired, students expelled or deported, Middle East Studies cut back or closed.",
+  "A Zionist media campaign (Pirate Wires, Jewish Insider, NPOV and others) intimidates editors and influences ArbCom.",
+  "Mass surveillance (NPOV, the Heritage Foundation, the ADL and Builders for Tomorrow) doxxes and intimidates editors.",
+  "The key campaign: the ADL influence campaign (the ADL, Builders for Tomorrow, Comer and Mace, Ted Cruz, Wasserman Schultz and 22 others, Trump and the DOJ) pressures ArbCom, the Wikimedia Foundation and universities, and the ADL works with AI companies. Trump and the DOJ apply federal pressure on universities (IHRA, funding).",
+  "CAMERA, Starboard and Clock Tower X shape and influence the media; Clock Tower X also targets AI through web content.",
+  "Funders: Israel funds Clock Tower X and Starboard; the Foundation for Defense of Democracies funds NPOV; Builders for Israel, a billionaire donor group, funds Builders for Tomorrow and funds or influences Visegrad24; AIPAC and PACs fund members of Congress; billionaires fund the media, the Zionist media campaign, AIPAC and PACs, and Trump and the DOJ.",
 ];
 ---
 
@@ -30,7 +38,7 @@ const RELATIONSHIPS = [
   <p class={overline}>Who is trying to shape what AI learns</p>
 
   <a
-    href={SRC}
+    href={FULL_SRC}
     target="_blank"
     rel="noopener"
     data-map-open
@@ -39,9 +47,9 @@ const RELATIONSHIPS = [
   >
     <img
       src={SRC}
-      width="1840"
-      height="1440"
-      alt="Wikipedia manipulation map. Diagram of who is trying to shape what AI learns. The relationships are listed below."
+      width={SRC_WIDTH}
+      height={SRC_HEIGHT}
+      alt="Simplified map of the pro-Israel influence campaign: who is trying to shape what AI learns. The relationships in the full map are listed below."
       loading="eager"
       decoding="async"
       class="block h-auto w-full"
@@ -56,9 +64,10 @@ const RELATIONSHIPS = [
     id="influence-map-caption"
     class="mt-6 border-t border-ink-divider pt-5 text-[15px] text-ink-secondary"
   >
-    Relationships described in the report. Dashed lines are plans, intended or inferred effects.
+    A simplified version. The full map shows every campaign, player and funder described in the
+    report.
     <a
-      href={SRC}
+      href={FULL_SRC}
       target="_blank"
       rel="noopener"
       data-map-open
@@ -98,10 +107,10 @@ const RELATIONSHIPS = [
       class="flex h-full items-start overflow-auto overscroll-contain md:items-center"
     >
       <img
-        src={SRC}
-        width="1840"
-        height="1440"
-        alt="Wikipedia manipulation map, full size. The relationships are listed in the figure on the page."
+        src={FULL_SRC}
+        width={FULL_WIDTH}
+        height={FULL_HEIGHT}
+        alt="Full map of the pro-Israel influence campaign. The relationships are listed in the figure on the page."
         loading="lazy"
         decoding="async"
         class="m-auto block h-auto w-full min-w-[1000px] max-w-[1840px] md:max-h-full md:w-auto md:min-w-0"

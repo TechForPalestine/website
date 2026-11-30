@@ -143,29 +143,46 @@ describe("splitIntoPages (draft-matter stripping)", () => {
   ];
   const { pages, dropped } = splitIntoPages(blocks, (b) => ("heading" in b ? b.heading : null));
 
-  it("drops everything before the executive summary, the TOC and About T4P", () => {
-    expect(pages.map((pg) => pg.slug)).toEqual(["executive-summary", "section-1", "appendix-a"]);
+  it("drops everything before the executive summary and the TOC", () => {
+    expect(pages.map((pg) => pg.slug)).toEqual([
+      "executive-summary",
+      "about-this-report",
+      "about-tech-for-palestine",
+      "section-1",
+      "appendix-a",
+    ]);
     const all = JSON.stringify(pages);
-    for (const gone of ["Embargoed", "cover", "t4p", "toc line", "TODO list"])
+    for (const gone of ["Embargoed", "cover", "toc line", "TODO list"])
       expect(all).not.toContain(gone);
-    expect(dropped).toEqual(["TODO list", "About Tech for Palestine", "Table of Contents"]);
+    expect(dropped).toEqual(["TODO list", "Table of Contents"]);
   });
 
-  it("keeps front sub-sections and builds page metadata", () => {
+  it("gives each top-level front heading its own page, as in the TOC", () => {
     expect(pages[0].blocks.map((b) => ("para" in b ? b.para : b.heading))).toEqual([
       "summary",
       "Our Claims in Brief",
       "claims",
-      "About this Report",
-      "about",
     ]);
-    expect(pages[1]).toMatchObject({
+    expect(pages[1]).toMatchObject({ kind: "front", title: "About this Report", order: 0.1 });
+    // Empty headings ride along; the converter drops them later.
+    const paras = (pg: (typeof pages)[number]) => pg.blocks.filter((b) => "para" in b);
+    expect(paras(pages[1])).toEqual([p("about")]);
+    expect(pages[2]).toMatchObject({
+      kind: "front",
+      title: "About Tech for Palestine",
+      order: 0.2,
+    });
+    expect(paras(pages[2])).toEqual([p("t4p")]);
+  });
+
+  it("builds section and appendix metadata", () => {
+    expect(pages[3]).toMatchObject({
       kind: "section",
       label: "Section 1",
       title: "Introduction",
       order: 1,
     });
-    expect(pages[2]).toMatchObject({
+    expect(pages[4]).toMatchObject({
       kind: "appendix",
       label: "Appendix A",
       title: "Zionism References",

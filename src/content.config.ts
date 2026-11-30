@@ -10,7 +10,8 @@ const wikipediaReport = defineCollection({
     kind: z.enum(["front", "section", "appendix"]),
     label: z.string().optional(),
     title: z.string(),
-    order: z.number().int(),
+    // Front pages use tenths (0, 0.1, 0.2) to sort before Section 1.
+    order: z.number(),
     toc: z.array(
       z.object({
         number: z.string().optional(),

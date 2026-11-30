@@ -17,13 +17,7 @@ import { Icon } from "astro-icon/components";
 import { focusRing } from "../../utils/designClasses";
 import OutlineCollapse from "./OutlineCollapse.astro";
 import { REPORT_BASE_PATH } from "../../utils/wikipediaReportLinks";
-import {
-  entryHref,
-  entryShortLabel,
-  groupToc,
-  INDEX_SLUG,
-  type ReportEntryMeta,
-} from "./reportNav";
+import { entryHref, entryShortLabel, groupToc, type ReportEntryMeta } from "./reportNav";
 import { REPORT_PDF_HREF, READER_SUBTITLE, READER_TITLE } from "./reportMeta";
 
 interface Props {
@@ -93,7 +87,7 @@ const chevron = "M9 6l6 6-6 6";
                   ]}
                   aria-hidden="true"
                 >
-                  {short ?? (entry.slug === INDEX_SLUG ? "·" : "")}
+                  {short ?? (entry.kind === "front" ? "·" : "")}
                 </span>
                 <span class="min-w-0">
                   {short && <span class="sr-only">{entry.label}: </span>}

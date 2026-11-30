@@ -48,13 +48,21 @@ const SECTION_PAGE_RE = /^Section\s+(\d+)\s*[:.]\s*(.+)$/;
 const APPENDIX_PAGE_RE = /^Appendix\s+([A-Z])\s*[:.]\s*(.+)$/;
 const NUMBERED_RE = /^(\d+(?:\.\d+)+)\s*[:.]?\s*(.*)$/;
 
-/** Front-matter headings that start the front page or are dropped entirely. */
+/** Front-matter headings that start the first page or are dropped entirely. */
 export const FRONT_PAGE_HEADING = "Executive Summary";
-export const DROPPED_HEADINGS = new Set(["About Tech for Palestine", "Table of Contents"]);
+/** Front-matter headings that each start their own page, in reading order,
+ * mirroring the top-level entries of the report's Table of Contents. Their
+ * `order` is index / 10, so they sort between the executive summary (0) and
+ * Section 1 (1). */
+export const FRONT_PAGES = new Map([
+  [FRONT_PAGE_HEADING, "executive-summary"],
+  ["About this Report", "about-this-report"],
+  ["About Tech for Palestine", "about-tech-for-palestine"],
+]);
+export const DROPPED_HEADINGS = new Set(["Table of Contents"]);
 /** Contract ids for the front page sub-headings (anything else is slugified). */
 export const FRONT_HEADING_IDS = {
   "Our Claims in Brief": "claims-in-brief",
-  "About this Report": "about-this-report",
 };
 
 /**
@@ -131,8 +139,8 @@ export function checkNumbering(pageNumber, numbers) {
 
 /**
  * Split a flat block list into report pages, dropping draft matter (everything
- * before "Executive Summary"), the in-document Table of Contents and "About
- * Tech for Palestine".
+ * before "Executive Summary") and the in-document Table of Contents. Each of
+ * FRONT_PAGES starts its own front page once the executive summary has begun.
  * @template B
  * @param {B[]} blocks
  * @param {(block: B) => string | null} headingText text of a heading block, null for non-headings
@@ -147,8 +155,10 @@ export function splitIntoPages(blocks, headingText) {
     if (text !== null) {
       const heading = parseHeading(text);
       const plain = heading.kind === "plain" ? heading.title : null;
-      if (plain === FRONT_PAGE_HEADING) {
-        current = { slug: "executive-summary", kind: "front", title: plain, order: 0, blocks: [] };
+      const frontSlug = plain === null ? undefined : FRONT_PAGES.get(plain);
+      if (frontSlug && (plain === FRONT_PAGE_HEADING || pages.length > 0)) {
+        const order = [...FRONT_PAGES.values()].indexOf(frontSlug) / 10;
+        current = { slug: frontSlug, kind: "front", title: plain, order, blocks: [] };
         pages.push(current);
         continue;
       }
