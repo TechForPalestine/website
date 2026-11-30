@@ -21,8 +21,8 @@ describe("reportSitemapPages", () => {
     expect(pages.some((url) => url.endsWith("/"))).toBe(false);
   });
 
-  it("has two fixed pages plus twelve slugs", () => {
-    expect(pages).toHaveLength(2 + 12);
+  it("has two fixed pages plus fourteen slugs", () => {
+    expect(pages).toHaveLength(2 + 14);
   });
 });
 

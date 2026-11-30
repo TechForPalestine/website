@@ -50,7 +50,8 @@ if (!summary) {
 }
 
 const entries = await getReportEntries();
-const first = entries.find((entry) => entry.slug !== INDEX_SLUG);
+// "Start reading" skips the other front pages and opens the report proper.
+const first = entries.find((entry) => entry.kind === "section");
 const { Content } = await render(summary);
 
 const pdfLabel = pdfMeta();
