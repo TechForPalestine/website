@@ -49,8 +49,9 @@ const IMAGE_URL = "/images/wikipedia-report";
 const ALT_TEXT_FILE = path.join(REPO_ROOT, "scripts/wikipedia-report/image-alt.json");
 // Hand-maintained files that live in the regenerated image folder. The folder
 // is wiped on every run, so these are saved first and restored afterwards.
-// influence-map.webp backs the interactive InfluenceMap.astro component.
-const KEEP_IMAGES = ["influence-map.webp"];
+// influence-map.webp (simple) and influence-map-full.webp (extended) back the
+// InfluenceMap.astro component.
+const KEEP_IMAGES = ["influence-map.webp", "influence-map-full.webp"];
 const MAX_IMAGE_EDGE = 1600;
 const DRAFT_MARKERS = /\b(TODO|TBD|TK|FIXME|XXX)\b|\[citation needed\]|\[(?:cite|ref|link)\??\]/g;
 // Executive summary, sections 1-7 and appendices A-E. A deliberate tripwire:

@@ -83,21 +83,21 @@ export const REPORT_READ_HREF = REPORT_BASE_PATH;
 
 // Keep the filename stable across revisions so links in press coverage keep
 // working, and update the size and page count each time the file is replaced.
-// The current file is the 19 Nov Google Docs export ("Take 6 - T4P Wiki Report (3)"), matching the online report.
+// The current file is the 30 Nov Google Docs export ("Take 6 - T4P Wiki Report (4)"), matching the online report.
 export const REPORT_PDF: ReportPdf = {
   href: "/reports/israel-is-attacking-wikipedia.pdf",
-  size: "7.5 MB",
+  size: "7.1 MB",
   pages: 224,
 };
 
 // The executive summary as its own PDF, linked from the Press section: pages
-// 1-9 of the full report minus its blank page 7 (cover, executive summary,
-// influence map, claims in brief, about the report, about T4P), so it always
+// 1-8 of the full report (cover, influence map, executive summary, claims in
+// brief, about the report, about T4P), so it always
 // matches the report's wording. Keep the filename stable and update size and
 // pages when the file is replaced.
 export const SUMMARY_PDF: ReportPdf | undefined = {
   href: "/reports/israel-is-attacking-wikipedia-summary.pdf",
-  size: "407 KB",
+  size: "238 KB",
   pages: 8,
 };
 
@@ -117,7 +117,7 @@ export const FINDINGS: readonly ReportFinding[] = [
     title: "US government attacks on Wikipedia",
     body: "The US government used a report from the ADL to attack Wikipedia. The goal is for the Israel Lobby to manipulate it.",
     section: "4",
-    sectionTitle: "The Manipulation Operation on Wikipedia",
+    sectionTitle: "The Influence Operation on Wikipedia",
   },
   {
     id: "finding-ai",
@@ -126,7 +126,7 @@ export const FINDINGS: readonly ReportFinding[] = [
     title: "The real target is AI",
     body: "Wikipedia feeds Google Search and every major AI chatbot. Israel’s 2026 propaganda budget is $729M, up from $150M in 2025. That includes a $46.5M contract to make AI chatbots more pro-Israel.",
     section: "2.2",
-    sectionTitle: "Manipulating AI via Wikipedia",
+    sectionTitle: "Influencing AI via Wikipedia",
   },
   {
     id: "finding-billionaires",

@@ -2,7 +2,7 @@
 slug: section-4
 kind: section
 label: "Section 4"
-title: "The Manipulation Operation on Wikipedia"
+title: "The Influence Operation on Wikipedia"
 order: 4
 toc:
   - { number: "4.1", title: "Wasserman Schultz and 22 other members of Congress", depth: 2, id: "s4-1" }
@@ -241,8 +241,9 @@ toc:
 </blockquote>
 <p>Cruz cited both the letter to Wikimedia from Congress led by Debbie Wasserman Schultz, discussed in <a href="/wikipedia-report-2026/section-4#s4-1">Section 4.1</a>, as well as Wikipedia’s response to it.</p>
 <p>More than anything, this letter shows that appeasement to the pro-Israel attack will only beget more violence. While Wasserman Schultz demanded that Wikimedia act on Congress’ claims, Cruz attempted to weaponize any attempts by Wikimedia to handle potential problems on their platform, using Wikimedia’s response to the Wasserman Schultz letter as ammunition.</p>
+<figure class="report-figure"><img src="/images/wikipedia-report/4f7d340d4210.webp" alt="Track AIPAC graphic: Ted Cruz, U.S. Senator (R), Texas, $1,611,495 from pro-Israel PACs, via fec.gov, 11/10/26." width="1080" height="1080" loading="lazy" decoding="async"></figure>
 <p>In his questions to Wikimedia, Senator Cruz requested detailed documents about ArbCom, including “documents sufficient to show what supervision, oversight, or influence” Wikimedia has over ArbCom, as well as a list of all ArbCom cases that involve political or ideological bias.</p>
-<p>Ted Cruz has received a total of $1,617,745 as of November 2026 from the Israel Lobby.<sup class="fn-ref"><a href="#fn-176" id="fnref-176">176</a></sup> In total, the signatories of Wasserman Schultz’ letter, Comer, Mace, and Cruz, raised a total of over $98M from pro-Israel PACs.</p>
+<p>Ted Cruz has received a total of $1,611,495 as of November 2026 from the Israel Lobby.<sup class="fn-ref"><a href="#fn-176" id="fnref-176">176</a></sup> In total, the signatories of Wasserman Schultz’ letter, Comer, Mace, and Cruz, raised a total of over $98M from pro-Israel PACs.</p>
 <h2 id="s4-5">4.5 The Attack on ArbCom</h2>
 <p>The widely-reported decision by ArbCom to ban perceived pro-Palestine editors appears to be the result of a well-resourced, multi-pronged attack by pro-Israel Wikipedia editors and journalists to manipulate the encyclopedia. Specifically, it sought to remove editors that it perceived as being pro-Palestine, in order to tip the editing balance towards pro-Israel editors.</p>
 <p>ArbCom, Wikipedia’s arbitration committee which handles disputes between editors, has increasingly banned editors of Palestine-Israel content, banning at least 14 editors in 2025.<sup class="fn-ref"><a href="#fn-177" id="fnref-177">177</a></sup> ArbCom is composed of editor-elected volunteers, and is tasked with policing misconduct. Editors bring cases to ArbCom, who then collects and discusses evidence, and votes on appropriate conclusions.</p>

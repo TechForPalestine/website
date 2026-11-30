@@ -15,7 +15,6 @@ import { getReportEntries } from "../../components/wikipedia-report/reportData";
 import {
   rewriteLinksForFullPage,
   scopeDuplicateIds,
-  splitAtMapAnchor,
 } from "../../components/wikipedia-report/fullText";
 import { breadcrumbListSchema, INDEX_SLUG } from "../../components/wikipedia-report/reportNav";
 import { READER_SUBTITLE, READER_TITLE } from "../../components/wikipedia-report/reportMeta";
@@ -37,7 +36,7 @@ const sections = await Promise.all(
     const body = (await getEntry("wikipediaReport", meta.slug))?.body ?? "";
     // Every section body has its own "notes-heading"; keep ids unique on one page.
     const html = scopeDuplicateIds(rewriteLinksForFullPage(body, slugs), meta.slug, DUPLICATE_IDS);
-    return { meta, html, parts: meta.slug === INDEX_SLUG ? splitAtMapAnchor(html) : null };
+    return { meta, html };
   })
 );
 
@@ -65,38 +64,25 @@ const breadcrumbs = breadcrumbListSchema([
         </header>
 
         {
-          sections.map(({ meta, html, parts }) => (
+          sections.map(({ meta, html }) => (
             <section
               id={meta.slug}
               class="report-cv mt-16 max-w-[45rem] border-t border-ink-divider pt-12 first-of-type:mt-0 min-[810px]:mt-20 min-[810px]:pt-14"
               aria-labelledby={`${meta.slug}-title`}
             >
+              {/* As in the report, the influence map comes before the executive summary. */}
+              {meta.slug === INDEX_SLUG && (
+                <div class="mb-12">
+                  <InfluenceMap />
+                </div>
+              )}
               <h2 id={`${meta.slug}-title`} class={headline}>
                 {meta.label && <span class={`mb-3 block ${overline}`}>{meta.label}</span>}
                 {meta.title}
               </h2>
-              {parts ? (
-                <>
-                  <div class="report-prose mt-8">
-                    <Fragment set:html={parts[0]} />
-                  </div>
-                  <div class="my-12">
-                    <InfluenceMap />
-                  </div>
-                  <div class="report-prose">
-                    <Fragment set:html={parts[1]} />
-                  </div>
-                </>
-              ) : (
-                <div class="report-prose mt-8">
-                  <Fragment set:html={html} />
-                </div>
-              )}
-              {meta.slug === INDEX_SLUG && !parts && (
-                <div class="mt-12">
-                  <InfluenceMap />
-                </div>
-              )}
+              <div class="report-prose mt-8">
+                <Fragment set:html={html} />
+              </div>
             </section>
           ))
         }

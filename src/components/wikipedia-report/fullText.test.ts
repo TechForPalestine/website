@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rewriteLinksForFullPage, scopeDuplicateIds, splitAtMapAnchor } from "./fullText";
+import { rewriteLinksForFullPage, scopeDuplicateIds } from "./fullText";
 
 const slugs = new Set(["executive-summary", "section-4", "section-6", "appendix-e"]);
 
@@ -30,16 +30,6 @@ describe("rewriteLinksForFullPage", () => {
     expect(rewriteLinksForFullPage(html, slugs)).toBe(
       '<a href="#section-4">a</a> <a href="#s4-1">b</a>'
     );
-  });
-});
-
-describe("splitAtMapAnchor", () => {
-  it("splits before the claims heading", () => {
-    expect(splitAtMapAnchor('<p>a</p><h2 id="claims-in-brief">C</h2>')).toEqual([
-      "<p>a</p>",
-      '<h2 id="claims-in-brief">C</h2>',
-    ]);
-    expect(splitAtMapAnchor("<p>a</p>")).toBeNull();
   });
 });
 

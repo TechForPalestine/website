@@ -1,14 +1,5 @@
 import { REPORT_BASE_PATH } from "../../utils/wikipediaReportLinks";
 
-/** Heading the executive-summary body is split at, so the claims map can sit before it. */
-export const MAP_ANCHOR = '<h2 id="claims-in-brief">';
-
-/** Split html before MAP_ANCHOR; null if it is missing or leads the body. */
-export function splitAtMapAnchor(html: string): [string, string] | null {
-  const at = html.indexOf(MAP_ANCHOR);
-  return at > 0 ? [html.slice(0, at), html.slice(at)] : null;
-}
-
 const prefix = REPORT_BASE_PATH.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const REPORT_LINK_RE = new RegExp(`href="${prefix}(?:/([a-z0-9-]+))?(?:#([\\w-]+))?"`, "g");
 
