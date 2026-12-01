@@ -8,7 +8,7 @@
 // public/images/wikipedia-report/influence-map.webp (simple) and
 // influence-map-full.webp (extended), and the width/height constants below.
 // Screen readers get the extended map's relationships as a list instead.
-// Clicking the map (or "Open full size") opens the extended map in a modal
+// Clicking the map (or "Open full map") opens the extended map in a modal
 // <dialog> sized to the viewport, scrollable on phones; without JS the links
 // open the extended image.
 import { focusRing, inlineLink, overline } from "../../utils/designClasses";
@@ -72,7 +72,7 @@ const RELATIONSHIPS = [
       rel="noopener"
       data-map-open
       aria-haspopup="dialog"
-      class={inlineLink}>Open full size</a
+      class={inlineLink}>Open full map</a
     >
   </figcaption>
 </figure>
