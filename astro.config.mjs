@@ -160,6 +160,8 @@ export default defineConfig({
           // noindex: finished campaigns and archived challenges.
           "/ramadan/",
           "/monthly-challenge/october-2026/",
+          // Hidden for now (see public/_redirects).
+          "/monthly-challenge/",
           // The one-page full text duplicates the section pages; it is
           // indexable but never listed. Discovered URLs end in a slash and
           // custom ones do not, so match both.
