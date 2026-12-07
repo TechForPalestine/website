@@ -1,0 +1,73 @@
+---
+// One collapsible card. It eases open and closed by transitioning the panel's
+// grid row between 0fr and 1fr, entirely in CSS: no script measures or
+// animates heights frame by frame (that approach lagged). Native <details>
+// can't animate closing in every browser, so this is a button + region.
+// The open/close and one-open-per-group logic lives in MembershipMain.astro.
+interface Props {
+  group: string;
+  title: string;
+  titleClass: string;
+  /** Classes for the card shell (radius, border, background). */
+  class: string;
+  /** Padding for the clickable header row. */
+  triggerClass: string;
+  /** Padding for the content inside the panel. */
+  contentClass: string;
+  open?: boolean;
+  id?: string;
+}
+
+const {
+  group,
+  title,
+  titleClass,
+  class: shellClass,
+  triggerClass,
+  contentClass,
+  open = false,
+  id,
+} = Astro.props;
+
+const slug = title
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+const panelId = `accordion-${group}-${slug}`;
+---
+
+<div
+  id={id}
+  data-accordion
+  data-accordion-group={group}
+  data-open={open ? "" : undefined}
+  class={`group overflow-hidden ${shellClass}`}
+>
+  <button
+    type="button"
+    data-accordion-trigger
+    aria-expanded={open ? "true" : "false"}
+    aria-controls={panelId}
+    class={`flex w-full cursor-pointer items-center justify-between gap-4 text-left ${triggerClass}`}
+  >
+    <span class={titleClass}>{title}</span>
+    <span
+      aria-hidden="true"
+      class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform duration-300 ease-in-out group-data-[open]:rotate-45 motion-reduce:transition-none"
+    >
+      +
+    </span>
+  </button>
+  <div
+    id={panelId}
+    data-accordion-panel
+    inert={!open}
+    class="grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-300 ease-in-out group-data-[open]:grid-rows-[1fr] group-data-[open]:opacity-100 motion-reduce:transition-none"
+  >
+    <div class="min-h-0 overflow-hidden">
+      <div class={contentClass}>
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>
