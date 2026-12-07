@@ -17,6 +17,11 @@
 /event-details /events 301
 /event-details/ /events 301
 
+# Monthly challenges hidden for now. 302 (temporary) so the pages can come back:
+# delete these lines and restore the nav/footer links to re-enable.
+/monthly-challenge /incubator 302
+/monthly-challenge/* /incubator 302
+
 # Homepage A/B test closed out; -new redesign shelved (control wins). Redirect
 # orphaned draft pages to their legacy counterparts. /mentorship-new is
 # excluded on purpose — both /mentorship and /mentorship-new already 301 to /.
