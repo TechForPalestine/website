@@ -245,9 +245,12 @@ const WAIVER_CARD_ID = "cant-afford-dues";
 function openWaiverCard(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault();
   event.stopPropagation();
-  const card = document.getElementById(WAIVER_CARD_ID) as HTMLDetailsElement | null;
+  const card = document.getElementById(WAIVER_CARD_ID);
   if (!card) return;
-  if (!card.open) card.querySelector("summary")?.click();
+  // Clicking the card's own trigger (Accordion.astro) also closes the other dues cards.
+  if (!card.hasAttribute("data-open")) {
+    card.querySelector<HTMLButtonElement>("[data-accordion-trigger]")?.click();
+  }
   card.scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
