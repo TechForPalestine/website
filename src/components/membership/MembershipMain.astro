@@ -214,12 +214,12 @@ const cx = designSystem
             class={`block h-auto w-full min-[810px]:absolute min-[810px]:inset-0 min-[810px]:h-full min-[810px]:object-cover ${cx.heroRadius}`}
           />
         </div>
-        <div class="flex min-w-0 flex-col justify-start gap-4">
+        <div data-looks-like-list class="flex min-w-0 flex-col justify-start gap-4">
           {
             accordionItems.map((item) => (
               <details
                 data-accordion
-                data-accordion-group="looks-like"
+                name="looks-like"
                 class={`group overflow-hidden ${cx.cardRadius} ${cx.cardBorder} border-t-[3px] border-t-[#157A3E] ${cx.cardBg} shadow-sm`}
                 open={item.open}
               >
@@ -227,7 +227,7 @@ const cx = designSystem
                   <span class={cx.question}>{item.question}</span>
                   <span
                     aria-hidden="true"
-                    class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-180"
+                    class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-45"
                   >
                     +
                   </span>
@@ -307,7 +307,7 @@ const cx = designSystem
         <div class="flex min-w-0 flex-col gap-4">
           <details
             data-accordion
-            data-accordion-group="dues"
+            name="dues"
             class={`group overflow-hidden ${cx.cardRadius} ${cx.dueCardShell} shadow-sm`}
             open
           >
@@ -317,7 +317,7 @@ const cx = designSystem
               <span class={cx.dueCardTitle}>How does T4P use dues?</span>
               <span
                 aria-hidden="true"
-                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-180"
+                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-45"
               >
                 +
               </span>
@@ -329,7 +329,7 @@ const cx = designSystem
           <details
             id="cant-afford-dues"
             data-accordion
-            data-accordion-group="dues"
+            name="dues"
             class={`group overflow-hidden ${cx.cardRadius} ${cx.dueCardShell} shadow-sm`}
           >
             <summary
@@ -338,7 +338,7 @@ const cx = designSystem
               <span class={cx.dueCardTitle}>I can't afford dues</span>
               <span
                 aria-hidden="true"
-                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-180"
+                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-45"
               >
                 +
               </span>
@@ -369,7 +369,7 @@ const cx = designSystem
           </details>
           <details
             data-accordion
-            data-accordion-group="dues"
+            name="dues"
             class={`group overflow-hidden ${cx.cardRadius} ${cx.dueCardShell} shadow-sm`}
           >
             <summary
@@ -378,7 +378,7 @@ const cx = designSystem
               <span class={cx.dueCardTitle}>I don't have time to contribute</span>
               <span
                 aria-hidden="true"
-                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-180"
+                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-45"
               >
                 +
               </span>
@@ -398,7 +398,7 @@ const cx = designSystem
           </details>
           <details
             data-accordion
-            data-accordion-group="dues"
+            name="dues"
             class={`group overflow-hidden ${cx.cardRadius} ${cx.dueCardShell} shadow-sm`}
           >
             <summary
@@ -407,7 +407,7 @@ const cx = designSystem
               <span class={cx.dueCardTitle}>I still have questions</span>
               <span
                 aria-hidden="true"
-                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-180"
+                class="shrink-0 text-lg font-bold text-[#157A3E] transition-transform group-open:rotate-45"
               >
                 +
               </span>
@@ -561,111 +561,69 @@ const cx = designSystem
     observer.observe(heroJoinCard);
   }
 
-  // Native <details> snaps open/closed instantly. Animate it by driving the
-  // answer's height with the Web Animations API — the same family of
-  // technique as MUI's Collapse (which FAQAccordion uses): measure the
-  // natural height, then animate to/from it.
+  // Accordions are native <details>. Sharing a `name` makes each group
+  // exclusive (opening one closes the others) with no script, and the open
+  // answer fades in with CSS (see <style> below). Nothing animates height:
+  // the old Web Animations height tween re-ran layout every frame, which
+  // also re-cropped the stretched photo beside the list and lagged.
   //
-  // The earlier version of this script (and a later CSS
-  // `grid-template-rows` rewrite of it) both stuttered on close. The actual
-  // cause was layout thrashing: closing the previously-open sibling and
-  // opening the clicked one each read `scrollHeight` — which forces a
-  // synchronous layout — interleaved with the style writes that kick off
-  // their own animations. Reading a forced-layout value, writing a style,
-  // then reading another forced-layout value repeats the browser's
-  // layout pass multiple times in one frame instead of once.
-  //
-  // The fix is the standard "batch reads, then batch writes" pattern: every
-  // `scrollHeight` this click needs (the opening target's, and any open
-  // sibling's) is measured up front, before any animation starts.
-  //
-  // Accordions that share a `data-accordion-group` are mutually exclusive:
-  // opening one closes whichever sibling in that group was already open.
-  const ACCORDION_ANIMATION_MS = 250;
-  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const accordionAnimations = new WeakMap<HTMLDetailsElement, Animation>();
+  // The photo next to "What being a member looks like" stretches to the
+  // list's height, so the list reserves the height of its tallest state
+  // (the longest answer open). Switching panels then never resizes the
+  // photo or moves the page below. Measuring opens each panel in turn
+  // synchronously, so nothing is painted in between.
+  const looksLikeList = document.querySelector<HTMLElement>("[data-looks-like-list]");
+  if (looksLikeList) {
+    const panels = Array.from(looksLikeList.querySelectorAll<HTMLDetailsElement>("details"));
 
-  function accordionContent(details: HTMLDetailsElement): HTMLElement | null {
-    return details.querySelector<HTMLElement>("[data-accordion-content]");
-  }
-
-  function animateAccordion(
-    details: HTMLDetailsElement,
-    content: HTMLElement,
-    fromHeight: number,
-    toHeight: number,
-    onDone: () => void
-  ): void {
-    accordionAnimations.get(details)?.cancel();
-    content.style.overflow = "hidden";
-    const animation = content.animate(
-      [{ height: `${fromHeight}px` }, { height: `${toHeight}px` }],
-      { duration: ACCORDION_ANIMATION_MS, easing: "ease" }
-    );
-    accordionAnimations.set(details, animation);
-    animation.onfinish = () => {
-      content.style.overflow = "";
-      content.style.height = "";
-      onDone();
-    };
-  }
-
-  document.querySelectorAll<HTMLDetailsElement>("[data-accordion]").forEach((details) => {
-    const summary = details.querySelector("summary");
-    if (!summary || !accordionContent(details)) return;
-
-    summary.addEventListener("click", (event) => {
-      event.preventDefault();
-
-      const isClosingSelf = details.open;
-      const group = details.dataset.accordionGroup;
-      const openSiblings =
-        !isClosingSelf && group
-          ? Array.from(
-              document.querySelectorAll<HTMLDetailsElement>(
-                `[data-accordion][data-accordion-group="${group}"]`
-              )
-            ).filter((sibling) => sibling !== details && sibling.open)
-          : [];
-
-      // Read phase: force every layout read this click needs up front.
-      const selfContent = accordionContent(details);
-      if (!selfContent) return;
-      if (!isClosingSelf) details.open = true; // must be open to measure its natural height
-      const selfHeight = selfContent.scrollHeight;
-
-      const siblingMeasurements = openSiblings
-        .map((sibling) => {
-          const content = accordionContent(sibling);
-          return content ? { sibling, content, height: content.scrollHeight } : null;
-        })
-        .filter(
-          (m): m is { sibling: HTMLDetailsElement; content: HTMLElement; height: number } =>
-            m !== null
-        );
-
-      if (prefersReducedMotion) {
-        if (isClosingSelf) details.open = false;
-        siblingMeasurements.forEach(({ sibling }) => {
-          sibling.open = false;
+    const reserveTallestState = () => {
+      const wasOpen = panels.filter((panel) => panel.open);
+      looksLikeList.style.minHeight = "";
+      let tallest = looksLikeList.offsetHeight;
+      panels.forEach((panel) => {
+        panels.forEach((other) => {
+          other.open = other === panel;
         });
-        return;
-      }
-
-      // Write phase: start every animation this click needs together.
-      if (isClosingSelf) {
-        animateAccordion(details, selfContent, selfHeight, 0, () => {
-          details.open = false;
-        });
-      } else {
-        animateAccordion(details, selfContent, 0, selfHeight, () => {});
-      }
-
-      siblingMeasurements.forEach(({ sibling, content, height }) => {
-        animateAccordion(sibling, content, height, 0, () => {
-          sibling.open = false;
-        });
+        tallest = Math.max(tallest, looksLikeList.offsetHeight);
       });
+      panels.forEach((panel) => {
+        panel.open = wasOpen.includes(panel);
+      });
+      looksLikeList.style.minHeight = `${tallest}px`;
+    };
+
+    reserveTallestState();
+    // Web fonts can change line wrapping after load, so measure again.
+    document.fonts?.ready.then(reserveTallestState).catch(() => {});
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(reserveTallestState);
     });
-  });
+  }
 </script>
+
+<style>
+  /* The open answer fades and slides in. Opacity and transform run on the
+     compositor, so this stays smooth where a height animation lagged. */
+  [data-accordion][open] [data-accordion-content] {
+    animation: accordion-reveal 200ms ease-out;
+  }
+
+  @keyframes accordion-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-accordion][open] [data-accordion-content] {
+      animation: none;
+    }
+  }
+</style>
