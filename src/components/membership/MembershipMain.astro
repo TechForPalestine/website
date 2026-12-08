@@ -12,9 +12,12 @@ interface Props {
    * `Layout.astro`, no design-system.css) keeps the default plain-Tailwind
    * rendering below instead. */
   designSystem?: boolean;
+  /** Renders "advocacy projects" as a link to /projects, variant B of the
+   * membership-projects-link A/B test (src/pages/membership.astro). */
+  projectsLink?: boolean;
 }
 
-const { designSystem = false } = Astro.props;
+const { designSystem = false, projectsLink = false } = Astro.props;
 
 // Membership only features testimonials from T4P members, not project
 // founders — those are the audience this page is actually recruiting.
@@ -151,8 +154,19 @@ const cx = designSystem
       <div class="min-w-0">
         <h1 class={`mb-6 ${cx.h1}`}>Join the community building for Palestinian liberation.</h1>
         <p class={`mb-3.5 ${cx.lede}`}>
-          Members contribute to <strong class="font-bold text-[#157A3E]">advocacy projects</strong>,
-          receive invites to <strong class="font-bold text-[#157A3E]">member events</strong>, and
+          Members contribute to {
+            projectsLink ? (
+              <a
+                href="/projects"
+                data-projects-link
+                class="font-bold text-[#157A3E] underline decoration-[#157A3E]/40 underline-offset-4 hover:decoration-[#157A3E]"
+              >
+                advocacy projects
+              </a>
+            ) : (
+              <strong class="font-bold text-[#157A3E]">advocacy projects</strong>
+            )
+          }, receive invites to <strong class="font-bold text-[#157A3E]">member events</strong>, and
           sustain T4P with <strong class="font-bold text-[#157A3E]">grassroots fundings</strong>.
         </p>
         <img

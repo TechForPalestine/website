@@ -4,7 +4,8 @@ export const cacheControl = defineMiddleware(async (context, next) => {
   const response = await next();
 
   // Pages are `private`: the homepage hero photo A/B test (src/pages/index.astro,
-  // src/lib/heroPhotoAssignment.ts) picks a variant per visitor, so a shared cache must not
+  // src/lib/heroPhotoAssignment.ts) and the /membership projects link A/B test
+  // (src/lib/membershipLinkAssignment.ts) pick a variant per visitor, so a shared cache must not
   // store one visitor's variant and serve it to everyone. Browsers may still cache for
   // 10 minutes.
 

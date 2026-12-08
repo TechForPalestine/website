@@ -2,6 +2,9 @@
 import Layout from "../layouts/Layout.astro";
 import MembershipMain from "../components/membership/MembershipMain.astro";
 import "../styles/base.css";
+import { assignMembershipLink } from "../lib/membershipLinkAssignment";
+
+const linkVariant = await assignMembershipLink(Astro.request, Astro.locals);
 ---
 
 <Layout
@@ -10,8 +13,15 @@ import "../styles/base.css";
   image="https://techforpalestine.org/images/membership/members-group.webp"
   imageAlt="Tech for Palestine members gathered outside a venue at a community event"
   hideDonatePopout
+  analyticsProps={linkVariant ? { projects_link: linkVariant } : undefined}
 >
   <main>
-    <MembershipMain />
+    <MembershipMain projectsLink={linkVariant === "link"} />
   </main>
 </Layout>
+
+<script>
+  import { trackProjectsLink, PROJECTS_LINK_SELECTOR } from "../utils/membershipLinkExperiment";
+
+  if (document.querySelector(PROJECTS_LINK_SELECTOR)) trackProjectsLink();
+</script>
