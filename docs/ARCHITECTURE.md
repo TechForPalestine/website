@@ -42,6 +42,10 @@ export const onRequest = sequence(sentryInit, securityHeaders, cacheControl, csp
 
 The homepage hero photo is a GrowthBook experiment (`homepage-hero-photo`, four variants), assigned server-side in `src/pages/index.astro` via `src/lib/heroPhotoAssignment.ts` and measured in Plausible through the `hero_photo` pageview property and `Homepage Link Click` events. Visitors are assigned with the daily cookieless visitor hash in `src/lib/visitorAssignment.ts`. Any assignment failure falls back to the control photo. See `docs/superpowers/specs/2026-11-25-homepage-hero-photo-ab-test-design.md`.
 
+## /membership projects link A/B test
+
+Whether "advocacy projects" in the `/membership` lede links to `/projects` is a GrowthBook experiment (`membership-projects-link`, variants `control` and `link`, 50/50), assigned server-side in `src/pages/membership.astro` via `src/lib/membershipLinkAssignment.ts`. It is measured in Plausible through the `projects_link` pageview property and `Membership Projects Link Click` events (`src/utils/membershipLinkExperiment.ts`). Only visitors actually bucketed into the experiment get the property and click tracking; any assignment failure falls back to control. It is independent of the hero photo test and shares only the visitor hash in `src/lib/visitorAssignment.ts`.
+
 ## Content collections
 
 `src/content/config.ts` currently defines `collections = {}` — empty. Older documentation and some historical plans reference markdown-based `ideas/`/`projects/` content collections; that data now comes from Notion and ProjectHub respectively (see tables above). Don't assume `src/content/` holds live data without checking the collections config first.
