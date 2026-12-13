@@ -161,33 +161,15 @@ describe("verifyQgivTransaction", () => {
 
   it("refuses a record whose id does not match the one requested", async () => {
     vi.stubGlobal("fetch", mockFetchJson(qgivResponse({ id: "999999" })));
-    const result = await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS, []);
+    const result = await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS);
     expect(result).toEqual({ ok: false, reason: "not-found" });
   });
 
-  it("retries when Qgiv has not caught up with the payment yet", async () => {
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ transactions: [] }) } as Response)
-      .mockResolvedValueOnce({ ok: true, json: async () => qgivResponse() } as Response);
-    vi.stubGlobal("fetch", fetchMock);
-    const result = await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS, [0, 0]);
-    expect(result.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("gives up as not-found once the retries run out", async () => {
+  it("reports an unknown transaction as not-found, with a single Qgiv call", async () => {
     const fetchMock = mockFetchJson({ transactions: [] });
     vi.stubGlobal("fetch", fetchMock);
-    const result = await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS, [0, 0]);
+    const result = await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS);
     expect(result).toEqual({ ok: false, reason: "not-found" });
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-  });
-
-  it("does not retry an HTTP error", async () => {
-    const fetchMock = mockFetchJson({}, false);
-    vi.stubGlobal("fetch", fetchMock);
-    await verifyQgivTransaction("555001", MEMBERSHIP_IDS, LOCALS, [0, 0]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
