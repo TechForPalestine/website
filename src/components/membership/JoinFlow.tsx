@@ -14,6 +14,7 @@ import {
   aboutYouHelper,
   MEMBER_BENEFITS,
   showCalculator,
+  showDuesNote,
   SUPPORTING_BENEFITS,
   TIER_DESCRIPTIONS,
   type TierBenefit,
@@ -21,6 +22,7 @@ import {
 import type { MembershipTier, QgivPrefill } from "./qgiv";
 
 const CALENDLY_URL = "https://calendly.com/d/ctpm-sw2-yvc/t4p-intro-call";
+const MEMBERSHIP_EMAIL = "membership@techforpalestine.org";
 
 type StepId = "about-you" | "tier" | "payment";
 
@@ -117,6 +119,7 @@ function splitName(name: string): { firstName: string; lastName: string } {
 interface AboutYouFormProps {
   heading: string;
   helper: string;
+  hasDuesNote: boolean;
   initialValues: AboutYouData | null;
   submitting: boolean;
   styles: StyleSet;
@@ -126,6 +129,7 @@ interface AboutYouFormProps {
 function AboutYouForm({
   heading,
   helper,
+  hasDuesNote,
   initialValues,
   submitting,
   styles,
@@ -224,6 +228,20 @@ function AboutYouForm({
       >
         Book an intro call →
       </a>
+      {hasDuesNote && (
+        <p className={`mt-4 ${styles.helper}`}>
+          Member dues let us sustain projects and stay accountable to our community, not external
+          funders. Dues are pay-what-you-want, but if you cannot pay dues, or are located in or a
+          refugee from Palestine, please message{" "}
+          <a
+            href={`mailto:${MEMBERSHIP_EMAIL}`}
+            className="font-bold text-[#157A3E] underline decoration-[#157A3E]/40 underline-offset-2 hover:decoration-[#157A3E]"
+          >
+            {MEMBERSHIP_EMAIL}
+          </a>{" "}
+          and we will send you a waiver.
+        </p>
+      )}
     </form>
   );
 }
@@ -378,6 +396,7 @@ export default function JoinFlow({
         <AboutYouForm
           heading={fixedTier === "supporting" ? "Become a Supporting Member" : "Become a Member"}
           helper={aboutYouHelper(fixedTier)}
+          hasDuesNote={showDuesNote(fixedTier)}
           initialValues={aboutYou}
           submitting={advancing}
           styles={styles}
