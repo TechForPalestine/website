@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   aboutYouHelper,
+  showDuesNote,
   MEMBER_BENEFITS,
   showCalculator,
   SUPPORTING_BENEFITS,
@@ -31,7 +32,7 @@ describe("tier card content", () => {
         "Attend community events",
         "Get exclusive project updates",
         "Join the private member chat",
-      ].sort(),
+      ].sort()
     );
   });
 
@@ -64,11 +65,21 @@ describe("showCalculator", () => {
 describe("aboutYouHelper", () => {
   test("/membership keeps the full dues line", () => {
     expect(aboutYouHelper(undefined)).toBe(
-      "Dues are pay-what-you-can · Waivers available · Tax deductible in the US",
+      "Dues are pay-what-you-can · Waivers available · Tax deductible in the US"
     );
   });
 
   test("/supporting-member drops pay-what-you-can and waivers", () => {
     expect(aboutYouHelper("supporting")).toBe("Tax deductible in the US");
+  });
+});
+
+describe("showDuesNote", () => {
+  test("/membership shows the dues and waiver note", () => {
+    expect(showDuesNote(undefined)).toBe(true);
+  });
+
+  test("/supporting-member hides it, since waivers do not apply", () => {
+    expect(showDuesNote("supporting")).toBe(false);
   });
 });

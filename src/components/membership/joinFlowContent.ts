@@ -45,3 +45,9 @@ export function aboutYouHelper(fixedTier: MembershipTier | undefined): string {
     ? "Tax deductible in the US"
     : "Dues are pay-what-you-can · Waivers available · Tax deductible in the US";
 }
+
+/** The dues and waiver note under "Book an intro call" on step 1. Waivers only
+ * apply to full membership, so a flow locked to Supporting Member hides it. */
+export function showDuesNote(fixedTier: MembershipTier | undefined): boolean {
+  return fixedTier !== "supporting";
+}
