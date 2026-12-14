@@ -1,161 +1,266 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { Icon } from "astro-icon/components";
+import TerminalCta from "../../components/TerminalCta.astro";
 import "../../styles/base.css";
-import ResourceList from "../../components/ResourceList";
+import {
+  band,
+  body,
+  container,
+  display,
+  focusRing,
+  ghostOnDarkButton,
+  headline,
+  inlineLink,
+  inverseButton,
+  overline,
+} from "../../utils/designClasses";
 
-const contacts = [
-  {
-    name: "Instagram",
-    url: "https://www.instagram.com/techforpalestine",
-    icon: "mdi:instagram",
-  },
-  {
-    name: "Twitter",
-    url: "https://twitter.com/tech4palestine",
-    icon: "mdi:twitter",
-  },
-  {
-    name: "GitHub",
-    url: "https://github.com/TechForPalestine/",
-    icon: "mdi:github",
-  },
-  {
-    name: "Discord",
-    url: "https://techforpalestine.org/discord-invite",
-    icon: "ic:baseline-discord",
-  },
-];
+type Resource = {
+  name: string;
+  url: string;
+  logo: string;
+  description: string;
+};
 
-const resourceSections = [
+type Section = {
+  id: string;
+  title: string;
+  intro: string;
+  resources: Resource[];
+};
+
+const sections: Section[] = [
   {
-    name: "Recruitment Platforms",
+    id: "recruitment",
+    title: "Recruitment and staffing",
+    intro:
+      "These organizations source and vet candidates for you. Several also employ the talent on your behalf, which takes payroll and compliance off your plate.",
     resources: [
       {
         name: "Apricot",
         url: "https://apricotinternational.org/",
         logo: "/apricot.jpg",
-        description: `Apricot connects engineering talent in Palestine with international teams.`,
+        description: "Connects engineering talent in Palestine with international teams.",
       },
       {
         name: "MENA Alliances",
         url: "https://menaalliances.com/jobsforpalestine/",
         logo: "/mena-alliances-logo.webp",
-        description: `MENA Alliance sources tech talent from Palestine for global companies.`,
+        description: "Sources tech talent from Palestine for global companies.",
       },
       {
         name: "Gaza Sky Geeks",
         url: "https://gazaskygeeks.com/",
         logo: "/gaza-sky-geeks-logo.png",
-        description: `A leading tech hub in Gaza and the West Bank, fostering future tech leaders since 2011.`,
+        description:
+          "A leading tech hub in Gaza and the West Bank, fostering future tech leaders since 2011.",
       },
       {
-        name: "Manara.tech",
+        name: "Manara",
         url: "https://manara.tech/tech-jobs-for-palestine",
         logo: "/manara.png",
-        description: `Connecting top tech talent in the MENA region to global jobs.`,
+        description: "Connects top tech talent in the MENA region with global jobs.",
       },
       {
         name: "Rising from Ashes",
         url: "https://bees.to/hire-ps/",
         logo: "/bees-logo-horizontal.webp",
-        description: `Rising Bees connects Palestinians with remote IT jobs.`,
+        description: "Rising Bees connects Palestinians with remote IT jobs.",
       },
       {
         name: "TAP",
         url: "https://www.tapcareers.io/",
         logo: "/tap-logo.svg",
-        description: `TAP offers career acceleration in Palestine and Jordan with remote-ready talent.`,
+        description: "Career acceleration in Palestine and Jordan, with remote-ready talent.",
       },
       {
         name: "Techtative",
         url: "https://techtative.io/",
         logo: "/techtative-logo.png",
-        description: `Premier EOR in Palestine, helping global orgs tap into local expertise.`,
+        description:
+          "An employer of record in Palestine, helping global organizations hire local expertise.",
       },
       {
         name: "Olives and Heather",
         url: "https://www.olivesandheather.com/",
         logo: "/olives-and-heather.png",
-        description: `Empowering Palestinian marketers through global marketing excellence.`,
+        description: "Palestinian marketers delivering marketing work for global clients.",
       },
       {
         name: "Gaza Talents",
         url: "https://gazatalents.com/en",
         logo: "/gazatalents.png",
-        description: `Quick access to skilled professionals from Gaza.`,
+        description: "Quick access to skilled professionals from Gaza.",
       },
       {
         name: "Youmna",
         url: "https://www.withyoumna.com/",
         logo: "/youmna.png",
-        description: `Remote Executive Assistants from Palestine — your "right hand".`,
+        description: "Remote executive assistants from Palestine.",
       },
       {
         name: "BrightGaza",
         url: "https://brightgaza.com/",
         logo: "/brightgaza-logo.svg",
-        description: `BrightGaza connects talented freelancers in Gaza with real remote work opportunities around the world, helping them grow professionally, earn income, and build sustainable careers.`,
+        description:
+          "Connects freelancers in Gaza with remote work around the world, so they can earn income and build lasting careers.",
       },
       {
         name: "Gaza SkillBridge",
         url: "https://gazaskillbridge.com/",
         logo: "/gaza-skillbridge-logo.svg",
-        description: `Remote-managed staffing that places vetted professionals from Gaza as dedicated team members with companies worldwide.`,
+        description:
+          "Remote-managed staffing that places vetted professionals from Gaza as dedicated team members with companies worldwide.",
       },
     ],
   },
   {
-    name: "Freelance Networks",
+    id: "freelance",
+    title: "Freelance marketplaces",
+    intro: "Browse profiles and hire Palestinian freelancers directly, project by project.",
     resources: [
       {
-        name: "Dribble",
+        name: "Dribbble",
         url: "https://dribbble.com/freelance-ux-designers-for-hire-gaza-ps",
         logo: "/dribbble-logo.png",
-        description: `UX designers from Gaza offering freelance services.`,
+        description: "UX and product designers from Gaza offering freelance work.",
       },
       {
         name: "Upwork",
         url: "https://www.upwork.com/hire/ps/",
         logo: "/upwork.png",
-        description: `Find Palestinian freelancers for your projects on Upwork.`,
+        description: "Find Palestinian freelancers for your projects.",
       },
     ],
   },
 ];
+
+const hostname = (url: string) => new URL(url).hostname.replace(/^www\./, "");
+const totalCount = sections.reduce((sum, section) => sum + section.resources.length, 0);
+const SUGGEST_EMAIL = "contact@techforpalestine.org";
 ---
 
 <Layout
-  title="Jobs for Palestinians"
-  description="Find organizations that connect Palestinian job seekers with employers."
+  title="Hire Palestinian Talent - Tech for Palestine"
+  description="Organizations that connect employers with engineers, designers, marketers and assistants from Palestine."
 >
   <main>
-    <section class="px-6 py-24 sm:px-16 sm:py-40 md:px-20 lg:flex lg:flex-col lg:items-center">
-      <div class="lg:max-w-2xl">
-        <h1 class="text-4xl font-normal sm:text-5xl md:text-6xl">
-          Hire <span class="font-bold">top talent</span> from Palestine and the Middle East
-        </h1>
-        <p class="mt-4 text-xl sm:text-2xl md:text-3xl">
-          Get help hiring engineers, designers, and technologists from across the region.
+    <section class="py-16 min-[810px]:py-24">
+      <div class={container}>
+        <p class={`mb-5 ${overline}`}>Hire Palestinians</p>
+        <h1 class={`max-w-[18ch] ${display}`}>Hire talent from Palestine.</h1>
+        <p class={`mt-6 max-w-[60ch] text-ink-secondary ${body}`}>
+          A job is one of the most durable forms of support you can offer. Palestinian engineers,
+          designers, marketers and assistants are ready to work remotely with your team, and the
+          {totalCount} organizations below will help you find and hire them.
         </p>
-        <p class="mt-12 text-lg md:mt-20 md:text-xl">
-          Know another good resource? Let us know at:
-          {
-            contacts.map((contact) => (
-              <a
-                href={contact.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="relative top-1.5 ml-1 inline-block text-zinc-950/60 hover:text-zinc-950/80"
-              >
-                <span class="sr-only">{contact.name}</span>
-                <Icon name={contact.icon} class="h-6 w-6" />
-              </a>
-            ))
-          }
-        </p>
+        <nav aria-label="Sections on this page" class="mt-10">
+          <ul class="flex flex-col gap-3 min-[560px]:flex-row min-[560px]:gap-8">
+            {
+              sections.map((section) => (
+                <li>
+                  <a href={`#${section.id}`} class={inlineLink}>
+                    {section.title}
+                    <span class="font-normal text-ink-secondary">
+                      {" "}
+                      ({section.resources.length})
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
       </div>
-      <ResourceList client:only="react" sections={resourceSections} />
     </section>
+
+    {
+      sections.map((section, index) => (
+        <section
+          id={section.id}
+          aria-labelledby={`${section.id}-heading`}
+          class={`scroll-mt-24 py-16 min-[810px]:py-20 ${index % 2 === 0 ? band : ""}`}
+        >
+          <div
+            class={`${container} grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}
+          >
+            <div class="lg:sticky lg:top-24 lg:self-start">
+              <h2 id={`${section.id}-heading`} class={headline}>
+                {section.title}
+              </h2>
+              <p class="mt-4 max-w-[45ch] text-[16px] leading-relaxed text-ink-secondary">
+                {section.intro}
+              </p>
+            </div>
+            <ul
+              class={`divide-y overflow-hidden rounded-lg border bg-paper shadow-sm ${
+                index % 2 === 0
+                  ? "divide-first-light-edge border-first-light-edge"
+                  : "divide-ink-divider border-ink-divider"
+              }`}
+            >
+              {section.resources.map((resource) => (
+                <li>
+                  <a
+                    href={resource.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class={`group flex flex-col gap-4 p-5 transition-colors hover:bg-stone motion-reduce:transition-none min-[560px]:flex-row min-[560px]:items-center min-[560px]:gap-6 sm:p-6 ${focusRing} focus-visible:-outline-offset-2`}
+                  >
+                    <span class="flex h-16 w-32 shrink-0 items-center justify-center rounded-sm border border-ink-divider bg-paper p-2.5">
+                      <img
+                        src={resource.logo}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        class="max-h-full max-w-full object-contain"
+                      />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-[17px] font-bold leading-snug text-ink group-hover:text-grove">
+                        {resource.name}
+                      </span>
+                      <span class="mt-1 block max-w-[60ch] text-[16px] leading-relaxed text-ink-secondary">
+                        {resource.description}
+                      </span>
+                      <span class="mt-2 inline-flex items-center gap-1 text-[13px] font-bold text-grove">
+                        {hostname(resource.url)}
+                        <span aria-hidden="true">↗</span>
+                        <span class="sr-only">(opens in a new tab)</span>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))
+    }
+
+    <TerminalCta
+      heading="Placing Palestinian talent? Get listed."
+      headingId="get-listed"
+      padTop={false}
+    >
+      If your organization recruits, trains or employs professionals from Palestine, tell us about
+      it. We review every suggestion before adding it to this page.
+      <Fragment slot="actions">
+        <a
+          href={`mailto:${SUGGEST_EMAIL}?subject=${encodeURIComponent("Hire Palestinians listing")}`}
+          class={inverseButton}
+        >
+          Email {SUGGEST_EMAIL}
+        </a>
+        <a
+          href="https://techforpalestine.org/discord-invite"
+          target="_blank"
+          rel="noopener noreferrer"
+          class={ghostOnDarkButton}
+        >
+          Message us on Discord
+        </a>
+      </Fragment>
+    </TerminalCta>
   </main>
 </Layout>
