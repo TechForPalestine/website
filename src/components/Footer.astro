@@ -1,6 +1,7 @@
 ---
 import Container from "./Container.astro";
 import Socials from "./Socials.astro";
+import { isSummitUpcoming, summit } from "../data/summit2027";
 
 const currentYear = new Date().getFullYear();
 
@@ -38,6 +39,7 @@ const footerNavigation: Record<string, { href?: string; links: [string, string][
   Events: {
     href: "/events",
     links: [
+      ...(isSummitUpcoming() ? [[summit.shortLabel, summit.url] as [string, string]] : []),
       ["All Events", "/events"],
       ["Berlin Tech Rebellion", "https://techrebellion.techforpalestine.org/"],
     ],

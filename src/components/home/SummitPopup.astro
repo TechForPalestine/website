@@ -1,0 +1,385 @@
+---
+// Homepage announcement for the Tech for Palestine Summit 2027. Same shell as
+// ReportPopup (native <dialog>, centred card on desktop, bottom sheet on
+// phones, shown once per visitor after 8s or a quarter of the page scrolled),
+// but styled after summit.techforpalestine.org: near-black ground, Space Mono,
+// white title with "Palestine" in red, white primary button.
+// While the summit is upcoming it goes before the report popup, and the
+// newsletter popup stands down when it opens (see summitPopup.ts).
+import { isSummitUpcoming, summit } from "../../data/summit2027";
+
+const live = isSummitUpcoming();
+---
+
+{
+  live && (
+    <>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
+      />
+      <dialog id="summit-popup" class="sp" aria-labelledby="sp-title">
+        <div class="sp-card">
+          <button
+            type="button"
+            class="sp-close"
+            data-sp-close
+            aria-label="Close summit announcement"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.25"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+          <div class="sp-media">
+            <img
+              class="sp-image"
+              src={summit.image}
+              width={summit.imageWidth}
+              height={summit.imageHeight}
+              alt={summit.imageAlt}
+              fetchpriority="low"
+              decoding="async"
+            />
+          </div>
+          <div class="sp-body">
+            <p class="sp-overline">
+              {summit.place} · {summit.dateLabel}
+            </p>
+            <h2 id="sp-title" class="sp-title">
+              Tech for <span class="sp-red">Palestine</span> Summit
+            </h2>
+            <p class="sp-meta">
+              {summit.timeLabel} · {summit.venue}
+            </p>
+            <p class="sp-summary">{summit.summary}</p>
+            <div class="sp-actions">
+              <a
+                class="sp-btn sp-btn--primary"
+                href={summit.ticketsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sp-cta="tickets"
+              >
+                Buy tickets
+              </a>
+              <a
+                class="sp-btn sp-btn--ghost"
+                href={summit.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-sp-cta="learn"
+              >
+                See the program
+              </a>
+            </div>
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+<style>
+  .sp {
+    width: min(560px, calc(100% - 48px));
+    max-width: none;
+    max-height: calc(100dvh - 48px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    color: #ebebeb;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .sp::backdrop {
+    background: rgb(0 0 0 / 0.7);
+  }
+  :global(html:has(#summit-popup[open])) {
+    overflow: hidden;
+  }
+
+  .sp-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background: #090909;
+    font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sp[open] .sp-card {
+      animation: sp-rise 320ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sp[open]::backdrop {
+      animation: sp-fade 320ms ease-out;
+    }
+  }
+  @keyframes sp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+  @keyframes sp-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .sp-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    transition: background-color 150ms;
+  }
+  .sp-close:hover {
+    background: #000;
+  }
+
+  /* The photo fades into the card so the title sits on the same black. */
+  .sp-media {
+    position: relative;
+  }
+  .sp-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(9 9 9 / 0) 45%, #090909 100%);
+  }
+  .sp-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 34dvh;
+    object-fit: cover;
+  }
+
+  .sp-body {
+    position: relative;
+    margin-top: -28px;
+    padding: 0 32px 28px;
+  }
+  .sp-overline {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: #e6312b;
+  }
+  .sp-title {
+    margin-top: 10px;
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #fff;
+  }
+  .sp-red {
+    color: #e6312b;
+  }
+  .sp-meta {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ababab;
+  }
+  .sp-summary {
+    margin-top: 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #ebebeb;
+  }
+
+  .sp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .sp-btn {
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    transition:
+      background-color 150ms,
+      border-color 150ms,
+      color 150ms;
+  }
+  .sp-btn--primary {
+    background: #f5f5f5;
+    color: #0d0d0d;
+  }
+  .sp-btn--primary:hover {
+    background: #fff;
+  }
+  .sp-btn--ghost {
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: #fff;
+  }
+  .sp-btn--ghost:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .sp-btn:focus-visible,
+  .sp-close:focus-visible {
+    outline: 2px solid #e6312b;
+    outline-offset: 2px;
+  }
+
+  /* Phones: a bottom sheet rather than a centred modal. */
+  @media (max-width: 767px) {
+    .sp {
+      width: 100%;
+      max-height: 88dvh;
+      margin: auto 0 0;
+      border-radius: 16px 16px 0 0;
+    }
+    .sp-card {
+      border-radius: 16px 16px 0 0;
+      border-bottom: 0;
+    }
+    .sp-image {
+      max-height: 26dvh;
+    }
+    .sp-body {
+      padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+    }
+    .sp-title {
+      font-size: 1.375rem;
+    }
+    .sp-actions {
+      flex-direction: column;
+    }
+  }
+</style>
+
+<script>
+  import {
+    SHOW_DELAY_MS,
+    SHOWN_ATTRIBUTE,
+    hasReachedScrollTrigger,
+  } from "../../utils/challengePopup";
+  import { safeLocalStorage } from "../../utils/newsletterPopup";
+  import { REPORT_SHOWN_ATTRIBUTE } from "../../utils/reportPopup";
+  import {
+    SUMMIT_SHOWN_ATTRIBUTE,
+    SUMMIT_SHOWN_EVENT,
+    readSummitPopupState,
+    shouldShowSummitPopup,
+    writeSummitPopupState,
+    type SummitDismissReason,
+    type SummitPopupCta,
+  } from "../../utils/summitPopup";
+
+  const dialog = document.getElementById("summit-popup");
+  // iOS Safari < 15.4 has no <dialog>, and an `instanceof` against the missing
+  // global throws a ReferenceError instead of evaluating to false.
+  if (
+    typeof HTMLDialogElement !== "undefined" &&
+    dialog instanceof HTMLDialogElement &&
+    typeof dialog.showModal === "function" &&
+    shouldShowSummitPopup(readSummitPopupState(safeLocalStorage()), Date.now())
+  ) {
+    schedule(dialog);
+  }
+
+  function track(
+    event: string,
+    props?: Record<string, string>,
+    options?: { interactive?: boolean }
+  ) {
+    if (typeof window.plausible === "undefined") return;
+    window.plausible(event, props || options ? { props, ...options } : undefined);
+  }
+
+  function schedule(dialog: HTMLDialogElement) {
+    let reason: SummitDismissReason = "escape";
+    const closeWith = (next: SummitDismissReason) => {
+      reason = next;
+      dialog.close();
+    };
+
+    dialog.querySelectorAll("[data-sp-close]").forEach((button) => {
+      button.addEventListener("click", () => closeWith("close"));
+    });
+    dialog.querySelectorAll<HTMLAnchorElement>("[data-sp-cta]").forEach((link) => {
+      link.addEventListener("click", () => {
+        const cta = link.dataset.spCta as SummitPopupCta;
+        track("Summit Popup CTA Click", { cta });
+        closeWith(cta);
+      });
+    });
+    // A click whose target is the <dialog> itself landed on the backdrop. Check
+    // where the press began too, so a text-selection drag that ends outside
+    // the card doesn't close it.
+    let pressedBackdrop = false;
+    dialog.addEventListener("pointerdown", (event) => {
+      pressedBackdrop = event.target === dialog;
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && pressedBackdrop) closeWith("backdrop");
+    });
+    // Fires for every close path, Esc included (which skips closeWith).
+    dialog.addEventListener(
+      "close",
+      () => {
+        writeSummitPopupState(safeLocalStorage(), { dismissedAt: Date.now() });
+        track("Summit Popup Dismissed", { reason });
+      },
+      { once: true }
+    );
+
+    let fired = false;
+    const open = () => {
+      if (fired) return;
+      fired = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+      if (!dialog.isConnected || dialog.open) return;
+      // Defensive: never stack on top of another homepage popup.
+      const root = document.documentElement;
+      if (root.hasAttribute(SHOWN_ATTRIBUTE) || root.hasAttribute(REPORT_SHOWN_ATTRIBUTE)) return;
+      dialog.showModal();
+      root.setAttribute(SUMMIT_SHOWN_ATTRIBUTE, "");
+      window.dispatchEvent(new Event(SUMMIT_SHOWN_EVENT));
+      track("Summit Popup Shown", undefined, { interactive: false });
+    };
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight;
+      if (hasReachedScrollTrigger(window.scrollY, window.innerHeight, docHeight)) open();
+    };
+    const timer = window.setTimeout(open, SHOW_DELAY_MS);
+    window.addEventListener("scroll", onScroll, { passive: true });
+  }
+</script>
