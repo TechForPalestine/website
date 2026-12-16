@@ -1,6 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import EventsComponent from "./EventsRoot.tsx";
+import SummitSpotlight from "./SummitSpotlight.astro";
 import "../../styles/base.css";
 import type { EventMeta } from "../../utils/eventMeta";
 import type { EventItem } from "../../types/events";
@@ -38,6 +39,8 @@ const { meta, events } = Astro.props;
       </p>
     </header>
   </div>
+
+  <SummitSpotlight />
 
   <EventsComponent events={events ?? []} loading={events === null} client:load />
 </Layout>

@@ -6,6 +6,7 @@ import CommunityCallBanner from "../components/CommunityCallBanner.astro";
 import NewsletterPopup from "../components/home/NewsletterPopup";
 import ChallengePopup from "../components/home/ChallengePopup.astro";
 import ReportPopup from "../components/home/ReportPopup.astro";
+import SummitPopup from "../components/home/SummitPopup.astro";
 import "../styles/base.css";
 import { assignHeroPhoto } from "../lib/heroPhotoAssignment";
 import { HERO_PHOTOS } from "../utils/heroPhotoExperiment";
@@ -505,6 +506,7 @@ const cardBase = `group relative flex flex-col rounded-lg border border-ink-divi
   <NewsletterPopup client:only="react" />
   <ChallengePopup />
   <ReportPopup />
+  <SummitPopup />
   <script>
     import {
       FOOTER_SECTION_ID,

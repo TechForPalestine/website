@@ -1,0 +1,167 @@
+---
+// Featured card for the Tech for Palestine Summit 2027 at the top of /events,
+// styled after summit.techforpalestine.org (near-black, Space Mono, red accent).
+// Renders nothing once the summit has ended.
+import { isSummitUpcoming, summit } from "../../data/summit2027";
+
+const live = isSummitUpcoming();
+---
+
+{
+  live && (
+    <section class="mx-auto max-w-6xl px-4 pt-10" aria-labelledby="summit-spotlight-title">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap"
+      />
+      <div class="ss">
+        <img
+          class="ss-image"
+          src={summit.image}
+          width={summit.imageWidth}
+          height={summit.imageHeight}
+          alt={summit.imageAlt}
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="ss-body">
+          <p class="ss-overline">Featured event · {summit.place}</p>
+          <h2 id="summit-spotlight-title" class="ss-title">
+            Tech for <span class="ss-red">Palestine</span> Summit
+          </h2>
+          <p class="ss-meta">
+            {summit.dateLabel} · {summit.timeLabel}
+            <br />
+            {summit.venue}
+          </p>
+          <p class="ss-summary">{summit.summary}</p>
+          <div class="ss-actions">
+            <a
+              class="ss-btn ss-btn--primary"
+              href={summit.ticketsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Buy tickets
+            </a>
+            <a
+              class="ss-btn ss-btn--ghost"
+              href={summit.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              See the program
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .ss {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 16px;
+    background: #090909;
+    color: #ebebeb;
+    font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (min-width: 768px) {
+    .ss {
+      grid-template-columns: 5fr 6fr;
+    }
+  }
+  .ss-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 320px;
+    object-fit: cover;
+  }
+  @media (min-width: 768px) {
+    .ss-image {
+      max-height: none;
+    }
+  }
+  .ss-body {
+    padding: 28px 24px;
+  }
+  @media (min-width: 768px) {
+    .ss-body {
+      padding: 40px 40px;
+    }
+  }
+  .ss-overline {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e6312b;
+  }
+  .ss-title {
+    margin-top: 10px;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: #fff;
+  }
+  .ss-red {
+    color: #e6312b;
+  }
+  .ss-meta {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #ababab;
+  }
+  .ss-summary {
+    margin-top: 14px;
+    max-width: 52ch;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .ss-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+  .ss-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 12px 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    transition: background-color 150ms;
+  }
+  .ss-btn--primary {
+    background: #f5f5f5;
+    color: #0d0d0d;
+  }
+  .ss-btn--primary:hover {
+    background: #fff;
+  }
+  .ss-btn--ghost {
+    border: 1px solid rgb(255 255 255 / 0.2);
+    color: #fff;
+  }
+  .ss-btn--ghost:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .ss-btn:focus-visible {
+    outline: 2px solid #e6312b;
+    outline-offset: 2px;
+  }
+</style>

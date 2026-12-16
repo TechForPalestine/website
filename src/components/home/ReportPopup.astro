@@ -3,7 +3,8 @@
 // ChallengePopup: native <dialog>, centred card on desktop, bottom sheet on
 // phones, shown once per visitor after 8s or a quarter of the page scrolled.
 // It waits for the challenge popup (see reportPopup.ts) and the newsletter
-// popup stands down when it opens.
+// popup stands down when it opens. While the summit is upcoming it also waits
+// for the summit popup (see summitPopup.ts).
 import { REPORT_SUBTITLE, REPORT_SUMMARY, REPORT_TITLE } from "../../data/wikipediaReport";
 // The landing page (key findings, both ways to read), not the reader itself.
 import { OVERVIEW_HREF } from "../wikipedia-report/reportMeta";
@@ -248,6 +249,7 @@ const live = isReportPopupLive();
     type ReportDismissReason,
     type ReportPopupCta,
   } from "../../utils/reportPopup";
+  import { SUMMIT_SHOWN_ATTRIBUTE, readSummitPopupState } from "../../utils/summitPopup";
 
   const dialog = document.getElementById("report-popup");
   // iOS Safari < 15.4 has no <dialog>, and an `instanceof` against the missing
@@ -262,6 +264,7 @@ const live = isReportPopupLive();
       shouldShowReportPopup({
         report: readReportPopupState(ls),
         challenge: readPopupState(ls),
+        summit: readSummitPopupState(ls),
         now: Date.now(),
       })
     ) {
@@ -324,6 +327,7 @@ const live = isReportPopupLive();
       if (!dialog.isConnected || dialog.open) return;
       // Defensive: never stack on top of the challenge popup.
       if (document.documentElement.hasAttribute(SHOWN_ATTRIBUTE)) return;
+      if (document.documentElement.hasAttribute(SUMMIT_SHOWN_ATTRIBUTE)) return;
       dialog.showModal();
       document.documentElement.setAttribute(REPORT_SHOWN_ATTRIBUTE, "");
       window.dispatchEvent(new Event(REPORT_SHOWN_EVENT));

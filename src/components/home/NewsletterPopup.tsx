@@ -22,6 +22,7 @@ import {
   SHOWN_EVENT as CHALLENGE_SHOWN_EVENT,
 } from "../../utils/challengePopup";
 import { REPORT_SHOWN_ATTRIBUTE, REPORT_SHOWN_EVENT } from "../../utils/reportPopup";
+import { SUMMIT_SHOWN_ATTRIBUTE, SUMMIT_SHOWN_EVENT } from "../../utils/summitPopup";
 
 // Homepage mailing-list popup. Spec: docs/superpowers/specs/2026-09-23-newsletter-popup-design.md
 
@@ -100,21 +101,24 @@ function Popup() {
   const bottomFormInView = useInView(FOOTER_SECTION_ID);
   const isDesktop = useIsDesktop();
   const [closed, setClosed] = useState(false);
-  // The homepage challenge and report popups win the page load: once either
+  // The homepage challenge, report and summit popups win the page load: once either
   // has opened, this popup stays hidden until the next page load. Not a
   // dismissal, so nothing is written to storage.
   const [otherPopupShown, setOtherPopupShown] = useState(
     () =>
       document.documentElement.hasAttribute(CHALLENGE_SHOWN_ATTRIBUTE) ||
-      document.documentElement.hasAttribute(REPORT_SHOWN_ATTRIBUTE)
+      document.documentElement.hasAttribute(REPORT_SHOWN_ATTRIBUTE) ||
+      document.documentElement.hasAttribute(SUMMIT_SHOWN_ATTRIBUTE)
   );
   useEffect(() => {
     const onOtherPopupShown = () => setOtherPopupShown(true);
     window.addEventListener(CHALLENGE_SHOWN_EVENT, onOtherPopupShown);
     window.addEventListener(REPORT_SHOWN_EVENT, onOtherPopupShown);
+    window.addEventListener(SUMMIT_SHOWN_EVENT, onOtherPopupShown);
     return () => {
       window.removeEventListener(CHALLENGE_SHOWN_EVENT, onOtherPopupShown);
       window.removeEventListener(REPORT_SHOWN_EVENT, onOtherPopupShown);
+      window.removeEventListener(SUMMIT_SHOWN_EVENT, onOtherPopupShown);
     };
   }, []);
   // Desktop opens straight to the card; mobile starts collapsed to a slim bar

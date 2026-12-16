@@ -2,13 +2,16 @@
 import { Icon } from "astro-icon/components";
 import NavBar from "./NavBar.svelte";
 import { buildSession } from "../data/challenges/november-2026";
+import { isSummitUpcoming, summit } from "../data/summit2027";
 
 const currentRoute = Astro.url.pathname;
 
 // Temporary Events entries. The build session link drops out on its own once
 // the session ends (pages are SSR'd per request).
 const isBuildSessionUpcoming = Date.now() < Date.parse(buildSession.endsAt);
+// The summit leads the list until it ends.
 const eventsSubmenu: [string, string][] = [
+  ...(isSummitUpcoming() ? [[summit.shortLabel, summit.url] as [string, string]] : []),
   ["All Events", "/events"],
   ...(isBuildSessionUpcoming ? [["Nov 28 Hackathon", buildSession.url] as [string, string]] : []),
   ["Rooted · Amman", "https://rooted.techforpalestine.org/"],
