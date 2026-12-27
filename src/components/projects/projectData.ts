@@ -23,7 +23,7 @@ export function getProjectText(project: ProjectItem): string {
 
 export function resolveLogoSrc(url: string | undefined): string {
   if (!url) return "";
-  return url.startsWith("/") ? `https://projecthub.techforpalestine.org${url}` : url;
+  return url.startsWith("/") ? `https://hub.techforpalestine.org${url}` : url;
 }
 
 export function formatDate(dateString: string): string {

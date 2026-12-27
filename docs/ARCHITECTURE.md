@@ -30,7 +30,7 @@ export const onRequest = sequence(sentryInit, securityHeaders, cacheControl, csp
 | Source                                                             | Client / integration point                                                                                                  | Used for                                                                                                                                           |
 | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Notion**                                                         | `src/store/notionClient.ts` (axios) + a few routes use `@notionhq/client` directly                                          | Events, FAQ, ideas, agenda/speakers, E4P pledge signatories, endorsement requests, community calls — 8 databases total, see [NOTION.md](NOTION.md) |
-| **ProjectHub** (`projecthub.techforpalestine.org`)                 | `src/pages/api/projects.ts` calls the public API directly                                                                   | `/projects` directory and `/projects/<slug>`; list cached 5 min in the Workers Cache API — see [PROJECTS.md](PROJECTS.md)                          |
+| **T4P Hub project feed** (`hub.techforpalestine.org`)                 | `src/pages/api/projects.ts` calls the public API directly                                                                   | `/projects` directory and `/projects/<slug>`; list cached 5 min in the Workers Cache API — see [PROJECTS.md](PROJECTS.md)                          |
 | **Generic authenticated upstream** (`PUBLIC_API_URL`)              | `src/store/api.ts` (axios) → `src/pages/api/project-proxy.ts`                                                               | Volunteer/incubator application forms (`VolunteerForm.tsx`, `InputsMapping.tsx`)                                                                   |
 | **Cloudflare KV** (`DROPPED_CONVERSIONS` binding, `wrangler.toml`) | `src/pages/api/pipe.ts` (write), `src/pages/api/admin/conversion-stats.ts` (read)                                           | Fallback log of ad-blocked/dropped Plausible conversion events — see [DONATIONS.md](DONATIONS.md)                                                  |
 | **Plausible Analytics**                                            | `api/pipe.ts` (event proxy), `api/admin/conversion-stats.ts` (stats query API)                                              | Donation/membership conversion tracking                                                                                                            |
@@ -84,7 +84,7 @@ Do not convert one to the other: `client:only` islands render nothing at SSR, so
 
 ## Caching and pagination
 
-- **ProjectHub**: `/api/projects` serves the list through the Workers Cache API. Entries younger than 5 minutes are served as-is; older ones trigger a refetch, and if ProjectHub fails a stale copy up to 24 hours old is served (`src/utils/projectsCachePolicy.ts`, `src/store/projectsClient.ts`). The API route itself is `no-store` to browsers.
+- **T4P Hub projects**: `/api/projects` serves the list through the Workers Cache API. Entries younger than 5 minutes are served as-is; older ones trigger a refetch, and if the Hub fails a stale copy up to 24 hours old is served (`src/utils/projectsCachePolicy.ts`, `src/store/projectsClient.ts`). The API route itself is `no-store` to browsers.
 - **Notion**: queried live on each request with no server-side cache, and the clients do not follow pagination cursors, so only the first page of results is used.
 - **Events ICS feed**: fetched live on each request (`fetchEvents`) with no cache; the whole feed is parsed every time.
 
@@ -98,7 +98,7 @@ src/
 ├── lib/              # report-error.ts (Sentry wrapper), sentry-scrub.ts
 ├── middleware/        # index.ts (sequence entry point), sentry-init.ts, security-headers.ts, cache-control.ts, csp.ts
 ├── pages/             # File-based routes; api/ for endpoints, admin/ for internal tools
-├── store/             # notionClient.ts, eventsClient.ts (ICS), projectsClient.ts (ProjectHub + Workers cache), api.ts (generic proxy client)
+├── store/             # notionClient.ts, eventsClient.ts (ICS), projectsClient.ts (Hub project feed + Workers cache), api.ts (generic proxy client)
 ├── structures/         # Reusable Astro structural components (forms, buttons)
 ├── styles/            # Tailwind entry (base.css)
 ├── types/             # Shared TypeScript types

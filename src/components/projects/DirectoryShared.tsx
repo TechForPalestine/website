@@ -75,7 +75,7 @@ export const TAG_CHIP = { bgcolor: "#E7F2E9", color: "#2F5C3F" };
 
 export const resolveLogoSrc = (url: string | undefined): string => {
   if (!url) return "";
-  return url.startsWith("/") ? `https://projecthub.techforpalestine.org${url}` : url;
+  return url.startsWith("/") ? `https://hub.techforpalestine.org${url}` : url;
 };
 
 export const formatDate = (dateString: string): string => {

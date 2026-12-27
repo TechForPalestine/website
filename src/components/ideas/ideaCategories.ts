@@ -3,8 +3,8 @@
 
 export type IdeaCategory = "new" | "existing" | "started";
 
-/** Where every "apply" action on /ideas leads (ProjectHub application). */
-export const IDEA_APPLY_URL = "https://projecthub.techforpalestine.org/apply";
+/** Where every "apply" action on /ideas leads (the Hub's project application). */
+export const IDEA_APPLY_URL = "https://hub.techforpalestine.org/apply/project?runBy=independent";
 
 export interface IdeaCategoryCopy {
   id: IdeaCategory;
