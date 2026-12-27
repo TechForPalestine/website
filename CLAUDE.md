@@ -81,7 +81,7 @@ Do not convert one to the other without testing: `client:only` islands render no
 
 - **Events ICS feed** (`src/store/eventsClient.ts`) — `fetchEvents()` fetches and hand-parses a public ICS calendar feed (`EVENTS_ICS_URL`, Mattermost Events Calendar plugin), server-side only since the URL carries an auth token. Consumed by `/api/events` and grouped into category sections (`src/utils/eventSections.ts`) by `events.astro`/`Events.tsx`. See `docs/EVENTS.md`.
 - **Notion API** (`src/store/notionClient.ts`) — FAQ, ideas, agenda/speakers, E4P signatories, endorsements, and community calls (events no longer come from Notion). Images are direct Notion-hosted URLs (no proxy/cache — that worker was removed), expire after ~1hr, client falls back to `/images/default.jpg` on load error. See `docs/NOTION.md`.
-- **ProjectHub** (external service) — `src/pages/api/projects.ts` calls `projecthub.techforpalestine.org/api/public/projects` directly and is fetched client-side via `/api/projects` by `ProjectsNew.tsx` (the live `/projects` directory, despite the name). `src/pages/api/project-proxy.ts` is unrelated — it's a generic authenticated proxy used only by the volunteer/incubator application forms. See `docs/PROJECTS.md`.
+- **T4P Hub project feed** (external service) — `src/pages/api/projects.ts` calls `hub.techforpalestine.org/api/public/projects` directly and is fetched client-side via `/api/projects` by `ProjectsNew.tsx` (the live `/projects` directory, despite the name). `src/pages/api/project-proxy.ts` is unrelated — it's a generic authenticated proxy used only by the volunteer/incubator application forms. See `docs/PROJECTS.md`.
 - **Cloudflare KV** — `DROPPED_CONVERSIONS` namespace (bound in `wrangler.toml`) is used for conversion tracking, surfaced at `src/pages/admin/conversions.astro` and `src/pages/api/admin/conversion-stats.ts`.
 - **Content collections** (`src/content/config.ts`) — currently empty (`collections = {}`); older docs referencing `content/ideas` and `content/projects` markdown collections are stale — check `src/content/` before relying on this.
 
@@ -119,7 +119,7 @@ src/
 ├── lib/              # report-error.ts (Sentry wrapper), sentry-scrub.ts
 ├── middleware/        # index.ts (sequence entry point), sentry-init.ts, security-headers.ts, cache-control.ts, csp.ts
 ├── pages/             # File-based routes; api/ for endpoints, admin/ for internal tools
-├── store/             # notionClient.ts, eventsClient.ts (ICS), projectsClient.ts (ProjectHub + Workers cache), api.ts
+├── store/             # notionClient.ts, eventsClient.ts (ICS), projectsClient.ts (Hub project feed + Workers cache), api.ts
 ├── structures/         # Reusable Astro structural components (forms, buttons)
 ├── styles/            # Tailwind entry (base.css)
 ├── types/             # Shared TypeScript types

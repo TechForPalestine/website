@@ -4,7 +4,7 @@ description: "At Office Hours, you'll be asked to give an update on what's going
 order: 7
 ---
 
-At Office Hours, you'll be asked to give an update on what's going on. Sometimes you may send the update by email, Discord, or ProjectHub. Here are some tips on those updates.
+At Office Hours, you'll be asked to give an update on what's going on. Sometimes you may send the update by email, Discord, or the Hub. Here are some tips on those updates.
 
 The main content of the update should be about your progress towards your goals. Specific actions, features, team updates, etc, are not super helpful unless related to the goal, or related to a question you have
 

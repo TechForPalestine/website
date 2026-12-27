@@ -5,7 +5,7 @@
 import type { WantedProject } from "../../utils/challengeProjects";
 
 /** Where "Apply for this challenge" goes, per the brief. */
-export const APPLY_URL = "https://projecthub.techforpalestine.org/apply";
+export const APPLY_URL = "https://hub.techforpalestine.org/apply/project?runBy=independent";
 
 export const challenge = {
   month: "November 2026",

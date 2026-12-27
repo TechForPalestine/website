@@ -26,7 +26,7 @@ afterEach(() => {
 describe("fetchProjectsData upstream retry", () => {
   it("returns a 4xx immediately without retrying", async () => {
     fetchMock.mockResolvedValue(jsonResponse({}, 404));
-    await expect(fetchProjectsData(locals)).rejects.toThrow("ProjectHub API returned 404");
+    await expect(fetchProjectsData(locals)).rejects.toThrow("Hub API returned 404");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -34,7 +34,7 @@ describe("fetchProjectsData upstream retry", () => {
     fetchMock.mockImplementation(async () => jsonResponse({}, 503));
     const result = fetchProjectsData(locals).catch((e: Error) => e);
     await vi.runAllTimersAsync();
-    expect(((await result) as Error).message).toContain("ProjectHub API returned 503");
+    expect(((await result) as Error).message).toContain("Hub API returned 503");
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
@@ -55,6 +55,7 @@ describe("fetchProjectsData upstream retry", () => {
     await fetchProjectsData(locals);
     const init = fetchMock.mock.calls[0][1] as RequestInit;
     expect((init.headers as Record<string, string>)["X-API-Key"]).toBe("test-key");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://hub.techforpalestine.org/api/public/projects");
   });
 });
 

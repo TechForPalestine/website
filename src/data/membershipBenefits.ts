@@ -109,7 +109,7 @@ export const showcaseProjects: ShowcaseProject[] = [
   },
   {
     name: "A Ween Rayeh",
-    logo: "https://projecthub.techforpalestine.org/public-objects/logos/logo-ebc2f68f-6f71-4a-1761304170508.webp",
+    logo: "/a-ween-rayeh.jpg",
     url: "https://aweenrayeh.com/",
   },
   {

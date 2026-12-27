@@ -8,17 +8,17 @@ import {
   type CachedEntry,
 } from "../utils/projectsCachePolicy.js";
 
-// Server-side access to ProjectHub. Shared by /api/projects (the client
+// Server-side access to the T4P Hub's project list. Shared by /api/projects (the client
 // island's data) and /projects/<slug> (which needs the same list to build a
 // shared link's preview), so the two cannot drift apart. See docs/PROJECTS.md.
 //
 // Cache policy: fresh for 5 minutes, stale copy served for up to 24 hours when
-// ProjectHub is down (see utils/projectsCachePolicy.ts). Timeout: none set
+// the Hub is down (see utils/projectsCachePolicy.ts). Timeout: none set
 // (platform default). Failure: up to 3 attempts (5xx and network errors are
 // retried with backoff, 4xx is not); after that fetchProjectsData throws
 // unless a usable stale copy exists.
 
-const PROJECTHUB_URL = "https://projecthub.techforpalestine.org/api/public/projects";
+const HUB_PROJECTS_URL = "https://hub.techforpalestine.org/api/public/projects";
 const MAX_RETRIES = 2; // 3 attempts in total
 const RETRY_BASE_DELAY_MS = 500;
 
@@ -56,8 +56,9 @@ export interface ProjectsResult extends ProjectsData {
 // X-API-Key header, and keying the cache on a fresh Request means the secret
 // can never be part of a cache entry. Bump the version whenever
 // sanitizeProjectUrls changes: entries store already-sanitized data, so an old
-// entry would otherwise bypass the new rules.
-const CACHE_KEY_URL = "https://projecthub-cache.internal/projects?v=1";
+// entry would otherwise bypass the new rules. v2: the list moved from ProjectHub
+// to the Hub, whose image addresses differ.
+const CACHE_KEY_URL = "https://projecthub-cache.internal/projects?v=2";
 const CACHE_HARD_TTL_SECONDS = MAX_STALE_MS / 1000;
 
 function sanitizeProjectUrls(project: Record<string, unknown>): Record<string, unknown> {
@@ -87,10 +88,8 @@ async function fetchWithRetry(url: string, options: RequestInit & { cf?: unknown
 
       // Server error: retry unless this was the last attempt.
       if (response.status >= 500 && !isLastAttempt) {
-        console.warn(
-          `[projectsClient] ProjectHub ${response.status} on attempt ${attempt + 1}, retrying`
-        );
-        lastError = new Error(`ProjectHub API returned ${response.status}: ${response.statusText}`);
+        console.warn(`[projectsClient] Hub ${response.status} on attempt ${attempt + 1}, retrying`);
+        lastError = new Error(`Hub API returned ${response.status}: ${response.statusText}`);
         await sleep(RETRY_BASE_DELAY_MS * (attempt + 1));
         continue;
       }
@@ -107,11 +106,12 @@ async function fetchWithRetry(url: string, options: RequestInit & { cf?: unknown
   throw lastError || new Error("All retry attempts failed");
 }
 
-/** Throws when ProjectHub is unreachable or returns an error status. */
+/** Throws when the Hub is unreachable or returns an error status. */
 async function fetchProjectsUpstream(locals: App.Locals): Promise<ProjectsData> {
+  // Named for ProjectHub, where the list used to live. The key is the same.
   const apiKey = getEnv("PROJECTHUB_API_KEY", locals);
 
-  const response = await fetchWithRetry(PROJECTHUB_URL, {
+  const response = await fetchWithRetry(HUB_PROJECTS_URL, {
     method: "GET",
     headers: {
       "Content-Type": "application/json",
@@ -126,7 +126,7 @@ async function fetchProjectsUpstream(locals: App.Locals): Promise<ProjectsData> 
 
   if (!response.ok) {
     console.error(`[projectsClient] Final error response: ${response.status}`);
-    throw new Error(`ProjectHub API returned ${response.status}: ${response.statusText}`);
+    throw new Error(`Hub API returned ${response.status}: ${response.statusText}`);
   }
 
   const data = await response.json();
@@ -167,8 +167,8 @@ function isCachedProjects(value: unknown): value is CachedEntry<ProjectsData> {
 }
 
 /**
- * The ProjectHub list, cached. See utils/projectsCachePolicy.ts for the policy:
- * fresh for 5 minutes, and if ProjectHub is down the last good copy is served
+ * The project list, cached. See utils/projectsCachePolicy.ts for the policy:
+ * fresh for 5 minutes, and if the Hub is down the last good copy is served
  * for up to 24 hours. Throws only when there is neither. Used by /api/projects,
  * and the /projects/<slug> preview.
  */
@@ -203,7 +203,7 @@ export async function fetchProjectsData(locals: App.Locals): Promise<ProjectsRes
     // project vanished. Never let it replace a good entry.
     isCacheable: (result) => result.projects.length > 0,
     onServeStale: (reason) =>
-      console.warn("[projectsClient] ProjectHub unavailable, serving the cached copy", reason),
+      console.warn("[projectsClient] Hub unavailable, serving the cached copy", reason),
   });
 
   return { ...data, source };

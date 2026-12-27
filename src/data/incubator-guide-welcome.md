@@ -8,7 +8,7 @@ Questions? Here’s how to reach us:
   - Tag `@_marketing` or `@_volunteering` to reach those functions
 - **Join Office Hours**:
   - Office Hours is where we provide mentorship to Project Leaders
-  - Office hours are held on 1:1 basis and booked through [ProjectHub](https://projecthub.techforpalestine.org/) - typically we speak to each project leader for 15 min
+  - Office hours are held on 1:1 basis and booked through [the Hub](https://hub.techforpalestine.org/office-hours) - typically we speak to each project leader for 15 min
   - Always indicate your project’s name in your display name during the office hours
   - We expect new projects to attend office hours at least once a week for the first six weeks
 - **Email**: [incubator-team@techforpalestine.org](mailto:incubator-team@techforpalestine.org)- this goes to all members of the incubator team (but not marketing, volunteering, etc)
@@ -48,7 +48,7 @@ During this time, projects are expected to attend office hours at least once a w
 
 We hold regular office hours calls to get feedback on your project, and meet other leaders. Project leaders should drop-in at least once a week for their first 6 weeks in the incubator, then at least every 2 weeks until they reach product market fit. After that, we recommend visiting monthly.
 
-Office hours take place in a 1:1 setting and are booked through your ProjectHub.
+Office hours take place in a 1:1 setting and are booked through the Hub.
 
 - Usually you speak to Paul for 15 minutes
 - Excellent for motivation and sharing learnings
